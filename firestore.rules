@@ -1,0 +1,66 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Admin = Firebase Auth user with the custom claim admin:true (set via Admin SDK only).
+    function isAdmin() {
+      return request.auth != null && request.auth.token.admin == true;
+    }
+    function validCampaign() {
+      let d = request.resource.data;
+      return d.title is string && d.title.size() > 0 && d.title.size() <= 120
+        && d.status in ['draft', 'published']
+        && d.links is list && d.links.size() <= 500;
+    }
+
+    // Unlocker pages: visitors can read ONLY published pages. Doc id == slug.
+    match /campaigns/{id} {
+      allow read: if resource.data.status == 'published' || isAdmin();
+      allow create, update: if isAdmin() && validCampaign();
+      allow delete: if isAdmin();
+      // subcollections (visitors) are server-only: denied by default
+    }
+
+    // Global settings & design (public, contains nothing secret)
+    match /settings/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Ad placements: public visitors may read ACTIVE ones only (needed to render them)
+    match /advertisements/{id} {
+      allow read: if resource.data.enabled == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // Private analytics: written only by Cloud Functions (Admin SDK bypasses rules)
+    match /campaignStats/{id} {
+      allow read: if isAdmin();
+      allow write: if false;
+      allow delete: if isAdmin();
+    }
+    match /analytics/{id} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /visitorEvents/{id} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /users/{uid} {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin() && request.auth.uid == uid && request.resource.data.role == 'admin';
+      allow delete: if false;
+    }
+
+    match /rateLimits/{id} {
+      allow read, write: if false;
+    }
+
+    // Deny everything else by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /admin.html
+Disallow: /login.html
+Disallow: /*?view=admin
+Disallow: /*?view=login

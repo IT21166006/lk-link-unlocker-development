@@ -1,0 +1,14 @@
+{
+  "name": "lk-link-unlocker-functions",
+  "private": true,
+  "main": "index.js",
+  "engines": {"node": "20"},
+  "scripts": {
+    "deploy": "firebase deploy --only functions",
+    "grant-admin": "node scripts/grant-admin.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^12.1.0",
+    "firebase-functions": "^5.0.1"
+  }
+}

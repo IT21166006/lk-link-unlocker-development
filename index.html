@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LK Link Unlocker</title>
+<meta name="description" content="LK Link Unlocker – a clean, sequential link unlocking platform.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LK Link Unlocker">
+<meta property="og:title" content="LK Link Unlocker">
+<meta property="og:description" content="Unlock links one step at a time with a transparent countdown.">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232563eb'/%3E%3Cstop offset='1' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M22 16v32h22' stroke='white' stroke-width='7' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+:root{--bg:#0b1020;--p:#121a33;--p2:#18224a;--b:#243056;--tx:#dbe4ff;--mu:#8b9bc7;--pr:#3b82f6;--pu:#8b5cf6;--gr:#22c55e;--rd:#ef4444;--am:#f59e0b}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--tx);line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+.hide{display:none!important}
+:focus-visible{outline:3px solid #60a5fa;outline-offset:2px}
+.ic{width:1.15em;height:1.15em;flex:none;vertical-align:-.2em}
+.loader{min-height:60vh;display:grid;place-items:center;text-align:center;color:var(--mu)}
+.spin{width:38px;height:38px;border-radius:50%;border:4px solid #243056;border-top-color:#3b82f6;animation:sp .8s linear infinite;margin:0 auto 12px}
+@keyframes sp{to{transform:rotate(1turn)}}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+
+/* ================= PUBLIC TEMPLATE ================= */
+.lk{--primary:#3b82f6;--secondary:#8b5cf6;--btn:#2563eb;--btnText:#fff;--heading:#fff;--text:#b6c2e2;--border:#26355f;--card:#111a38;--radius:16px;--maxw:720px;--btnw:100%;--gap:20px;--font:Inter,system-ui,sans-serif;--h1:34px;--dsz:16px;--bsz:16px;--fw:600;--hj:center;--ha:center;--fj:center;--fa:center;--aj:center;
+ min-height:100vh;display:flex;flex-direction:column;padding:28px 16px 36px;color:var(--text);font-family:var(--font);font-size:var(--dsz);background:#0b1020}
+.lk.pv{min-height:0;padding:20px 12px;border-radius:14px}
+.lk-banner{position:sticky;top:0;z-index:20;background:#f59e0b;color:#1c1300;text-align:center;font-size:13px;font-weight:600;padding:8px 12px;margin:-28px -16px 18px}
+.lk-wrap{width:100%;max-width:var(--maxw);margin:0 auto;display:flex;flex-direction:column;gap:var(--gap);flex:1}
+.lk-head{display:flex;justify-content:var(--hj);align-items:center;gap:12px;color:var(--heading);font-weight:700;font-size:1.05em}
+.lk-logo{width:40px;height:40px;border-radius:calc(var(--radius)*.6);object-fit:contain}
+.lk-mark{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff}
+.lk-hero{text-align:var(--ha)}
+.lk-hero h1{color:var(--heading);font-size:min(var(--h1),9vw);line-height:1.15;margin:.1em 0 .35em;font-weight:800;letter-spacing:-.02em;overflow-wrap:anywhere}
+.lk-hero p{margin:0 0 .7em;font-size:var(--dsz);white-space:pre-line}
+.lk-hero .how{font-size:.86em;opacity:.85}
+.prog-w{display:flex;flex-direction:column;gap:6px;font-size:.82em}
+.prog{height:6px;border-radius:99px;background:color-mix(in srgb,var(--border) 70%,transparent);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--primary),var(--secondary));transition:width .6s ease}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:border-color .3s,box-shadow .3s,opacity .3s}
+[data-card=elevated] .step{box-shadow:0 16px 36px -16px rgba(0,0,0,.6)}
+[data-card=glass] .step{background:color-mix(in srgb,var(--card) 55%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+[data-card=outline] .step{background:transparent;border-width:2px}
+.step[data-s=locked]{opacity:.62}
+.step[data-s=ready]{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 25%,transparent)}
+.step[data-s=waiting]{border-color:var(--secondary)}
+.step[data-s=done]{border-color:#16a34a99}
+.step-head{display:flex;align-items:center;gap:14px;padding:14px 16px}
+.num{width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:700;background:color-mix(in srgb,var(--primary) 24%,transparent);color:var(--heading);transition:background .3s}
+.num svg{display:none;width:18px;height:18px}
+.step[data-s=locked] .num{background:rgba(148,163,184,.18);color:#94a3b8}
+.step[data-s=locked] .num b,.step[data-s=done] .num b{display:none}
+.step[data-s=locked] .i-lock,.step[data-s=done] .i-check{display:block}
+.step[data-s=done] .num{background:#16a34a;color:#fff}
+.meta{min-width:0}
+.meta h2{margin:0;font-size:1.04em;color:var(--heading);font-weight:var(--fw);overflow-wrap:anywhere}
+.badge{margin-left:auto;font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--border);white-space:nowrap}
+.step[data-s=ready] .badge{background:var(--primary);border-color:var(--primary);color:#fff}
+.step[data-s=waiting] .badge{background:var(--secondary);border-color:var(--secondary);color:#fff}
+.step[data-s=done] .badge{background:#16a34a22;border-color:#16a34a;color:#4ade80}
+.step-body{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .55s cubic-bezier(.2,.8,.2,1),opacity .45s ease}
+.step:not([data-s=locked]) .step-body{grid-template-rows:1fr;opacity:1}
+.step-body>.inner{overflow:hidden;min-height:0}
+.pad{padding:2px 16px 18px;display:flex;flex-direction:column;gap:12px}
+.sdesc{margin:0;font-size:.92em}
+.act{display:flex;justify-content:var(--aj)}
+.lk-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:var(--btnw);max-width:100%;min-height:52px;padding:12px 20px;border:0;border-radius:calc(var(--radius)*.75);background:linear-gradient(135deg,var(--btn),color-mix(in srgb,var(--btn) 68%,var(--secondary)));color:var(--btnText);font-size:var(--bsz);font-weight:var(--fw);cursor:pointer;text-decoration:none;transition:transform .15s,box-shadow .2s,filter .2s;box-shadow:0 10px 24px -10px var(--btn)}
+.lk-btn:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.1)}
+.lk-btn:active:not(:disabled){transform:translateY(0)}
+.lk-btn:disabled{cursor:not-allowed;background:#334155;color:#94a3b8;box-shadow:none}
+.step[data-s=done] .lk-btn:disabled{background:#16a34a;color:#fff}
+.bn{background:rgba(255,255,255,.2);border-radius:8px;min-width:26px;height:26px;padding:0 6px;display:grid;place-items:center;font-size:.85em}
+.bl{overflow-wrap:anywhere}
+.hint{margin:0;font-size:.82em;text-align:var(--ha)}
+.step:not([data-s=ready]) .hint{display:none}
+.wait{display:none;align-items:center;gap:14px;padding:12px;border-radius:calc(var(--radius)*.7);background:color-mix(in srgb,var(--secondary) 14%,transparent)}
+.step[data-s=waiting] .wait{display:flex}
+.ring{position:relative;width:52px;height:52px;flex:none}
+.ring svg{width:52px;height:52px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:4}
+.r0{stroke:var(--border)}.r1{stroke:var(--secondary);stroke-linecap:round;stroke-dasharray:138.23;stroke-dashoffset:0;transition:stroke-dashoffset .3s linear}
+.cd{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;color:var(--heading)}
+.wait p{margin:0}.wm{color:var(--heading);font-weight:600}.wsub{font-size:.8em;margin-top:2px!important}
+.reopen,.manual{font-size:.82em;color:var(--primary);font-weight:600}
+.blocked{margin:0;font-size:.85em;padding:10px 12px;border-radius:10px;background:#f59e0b22;border:1px solid #f59e0b66;color:var(--heading)}
+.done-card{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .6s cubic-bezier(.2,.8,.2,1),opacity .5s}
+.done-card.open{grid-template-rows:1fr;opacity:1}
+.done-card>div{overflow:hidden;min-height:0}
+.done-in{margin-top:2px;padding:26px 20px;text-align:center;background:var(--card);border:1px solid #16a34a;border-radius:var(--radius);display:flex;flex-direction:column;align-items:center;gap:10px;box-shadow:0 0 0 4px #16a34a22}
+.done-ic{width:60px;height:60px;border-radius:50%;background:#16a34a;color:#fff;display:grid;place-items:center;animation:pop .6s cubic-bezier(.2,1.4,.4,1)}
+.done-ic svg{width:30px;height:30px}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+.done-in h2{margin:0;color:var(--heading)}.done-in p{margin:0}
+.lk-ad{border:1px dashed color-mix(in srgb,var(--border) 90%,transparent);border-radius:12px;padding:4px 8px 8px;text-align:center;overflow:hidden;background:color-mix(in srgb,var(--card) 40%,transparent)}
+.lk-ad-l{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;opacity:.6;margin-bottom:4px}
+.lk-ad iframe{display:block;width:100%;border:0}
+.lk-ad .ph{padding:18px;font-size:12px;opacity:.8}
+.adli{list-style:none}
+.lk-foot{margin-top:auto;padding-top:var(--gap);text-align:var(--fa);font-size:.82em}
+.lk-foot nav{display:flex;gap:16px;justify-content:var(--fj);flex-wrap:wrap;margin-top:6px}
+.lk-foot a{text-decoration:none;opacity:.85}.lk-foot a:hover{opacity:1;text-decoration:underline}
+.empty-note{padding:22px;text-align:center;border:1px dashed var(--border);border-radius:var(--radius)}
+@media(max-width:600px){.lk{padding:20px 12px 28px}.lk-banner{margin:-20px -12px 14px}:root{--x:0}.lk{--btnw:100%}.step-head{padding:12px}.pad{padding:2px 12px 14px}.badge{font-size:11px;padding:3px 8px}}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+
+/* ================= SCREENS (home/login/error) ================= */
+.scr{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(1000px 500px at 20% -10%,#1d3a8a55,transparent),radial-gradient(800px 500px at 90% 110%,#6d28d955,transparent),var(--bg)}
+.card{width:100%;max-width:440px;background:var(--p);border:1px solid var(--b);border-radius:20px;padding:28px;box-shadow:0 30px 60px -30px #000}
+.card.wide{max-width:640px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.1rem}
+.mark{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(135deg,#2563eb,#8b5cf6);color:#fff;flex:none}
+.card h1{margin:18px 0 6px;font-size:1.5rem}.card p{color:var(--mu);margin:.3em 0}
+.card ol{color:var(--mu);padding-left:20px}.card code{background:#0b1020;padding:2px 6px;border-radius:6px;color:#9db7ff}
+
+/* ================= ADMIN ================= */
+.fld{display:flex;flex-direction:column;gap:5px;font-size:.85rem;color:var(--mu);margin-bottom:12px}
+.fld>span.l{font-weight:600;color:#c4d0f3}
+.fld small{font-size:.75rem}
+input[type=text],input[type=email],input[type=password],input[type=url],input[type=number],input[type=search],select,textarea{width:100%;background:#0b1020;border:1px solid var(--b);border-radius:10px;padding:10px 12px;color:var(--tx);min-width:0}
+input[type=color]{width:100%;height:40px;background:#0b1020;border:1px solid var(--b);border-radius:10px;padding:3px}
+input[type=range]{width:100%;accent-color:var(--pr)}
+input.bad{border-color:var(--rd)}
+textarea{min-height:90px;resize:vertical}
+textarea.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;min-height:240px;white-space:pre}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 15px;border-radius:10px;border:1px solid var(--b);background:var(--p2);color:var(--tx);cursor:pointer;text-decoration:none;font-weight:600;font-size:.9rem;transition:.15s;white-space:nowrap}
+.btn:hover{border-color:#4361b5;background:#1d2a5c}
+.btn-p{background:linear-gradient(135deg,#2563eb,#7c3aed);border-color:transparent;color:#fff}.btn-p:hover{filter:brightness(1.12);background:linear-gradient(135deg,#2563eb,#7c3aed)}
+.btn-d{background:#7f1d1d55;border-color:#ef444466;color:#fecaca}.btn-d:hover{background:#7f1d1d99}
+.btn-sm{padding:6px 9px;font-size:.8rem;border-radius:8px}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn-w{width:100%}
+.chip{border:1px solid var(--b);background:transparent;color:var(--mu);border-radius:999px;padding:5px 12px;font-size:.8rem;cursor:pointer}.chip.on,.chip:hover{background:#243056;color:#fff}
+.err{background:#7f1d1d44;border:1px solid #ef444466;color:#fecaca;padding:10px 12px;border-radius:10px;font-size:.88rem;margin:10px 0}
+.ok{background:#14532d44;border:1px solid #22c55e66;color:#bbf7d0;padding:10px 12px;border-radius:10px;font-size:.88rem;margin:10px 0}
+.note{background:#1e3a8a33;border:1px solid #3b82f655;color:#bfdbfe;padding:10px 12px;border-radius:10px;font-size:.82rem;margin:10px 0}
+.warn{background:#78350f44;border:1px solid #f59e0b66;color:#fde68a;padding:10px 12px;border-radius:10px;font-size:.82rem;margin:10px 0}
+.adm{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+.side{background:#0a0f20;border-right:1px solid var(--b);padding:18px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px;overflow:auto;z-index:50}
+.side .brand{padding:4px 8px 16px}
+.side a,.side button.nv{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;text-decoration:none;color:var(--mu);font-weight:600;font-size:.92rem;background:none;border:0;cursor:pointer;width:100%;text-align:left}
+.side a:hover,.side button.nv:hover{background:#18224a;color:#fff}
+.side a.on{background:linear-gradient(135deg,#2563eb33,#7c3aed33);color:#fff;box-shadow:inset 0 0 0 1px #3b82f655}
+.side .sp{flex:1}
+.top{display:flex;align-items:center;gap:12px;padding:14px 24px;border-bottom:1px solid var(--b);position:sticky;top:0;background:#0b1020ee;backdrop-filter:blur(8px);z-index:30}
+.top h1{margin:0;font-size:1.2rem}.top .u{margin-left:auto;color:var(--mu);font-size:.82rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mbtn{display:none}
+#view{padding:24px;max-width:1500px}
+.panel{background:var(--p);border:1px solid var(--b);border-radius:16px;padding:18px;min-width:0}
+.panel h3{margin:0 0 12px;font-size:1rem}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:18px}
+.stat{background:var(--p);border:1px solid var(--b);border-radius:16px;padding:16px;position:relative;overflow:hidden}
+.stat:before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,#2563eb,#8b5cf6)}
+.stat span{color:var(--mu);font-size:.8rem}.stat b{display:block;font-size:1.7rem;margin-top:4px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;margin-bottom:16px}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0 14px}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 14px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}.tools input,.tools select{width:auto;flex:1;min-width:140px}.tools .sp{flex:1}
+.tw{overflow:auto;border:1px solid var(--b);border-radius:14px}
+table{width:100%;border-collapse:collapse;font-size:.86rem}
+th,td{padding:11px 12px;text-align:left;border-bottom:1px solid #1d2850;vertical-align:middle}
+th{color:var(--mu);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;background:#0e1530;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.acts{white-space:nowrap}td.acts .btn{margin:1px}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.72rem;font-weight:700}
+.pill.pub,.pill.on{background:#14532d;color:#86efac}.pill.draft,.pill.off{background:#3f3f46;color:#d4d4d8}
+.pager{display:flex;gap:6px;align-items:center;justify-content:flex-end;margin-top:12px;color:var(--mu);font-size:.85rem}
+.chart{width:100%;height:auto;display:block}
+.chart text{fill:#8b9bc7;font-size:11px}
+.legend{display:flex;gap:14px;font-size:.78rem;color:var(--mu);margin-top:6px;flex-wrap:wrap}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.hb{display:grid;grid-template-columns:minmax(80px,32%) 1fr auto;gap:10px;align-items:center;font-size:.82rem;margin:7px 0}
+.hb .hl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#c4d0f3}.ht{height:10px;background:#0b1020;border-radius:99px;overflow:hidden}.ht i{display:block;height:100%;border-radius:99px}
+.empty{padding:26px;text-align:center;color:var(--mu)}
+.mdl{position:fixed;inset:0;background:#000a;z-index:200;display:grid;place-items:center;padding:16px;overflow:auto}
+.mdl-b{background:var(--p);border:1px solid var(--b);border-radius:16px;padding:22px;width:100%;max-width:460px;max-height:92vh;overflow:auto}.mdl-b.wide{max-width:760px}
+.mdl-b h3{margin:0 0 10px}.mdl-f{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
+#toasts{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:300}
+.toast{background:#18224a;border:1px solid #3b82f6;padding:11px 15px;border-radius:12px;box-shadow:0 10px 30px #0008;max-width:340px;animation:ti .25s}.toast.err{border-color:var(--rd);background:#3b1219;color:#fecaca;margin:0}.toast.ok{border-color:var(--gr);background:#0f2a1a;margin:0}
+@keyframes ti{from{transform:translateY(10px);opacity:0}}
+.ed-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}.ed-head h2{margin:0;font-size:1.15rem}.ed-head .sp{flex:1}
+.ed-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--b);margin:-6px -6px 16px;overflow:auto}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;color:var(--mu);padding:10px 14px;cursor:pointer;font-weight:600;white-space:nowrap}.tabs button.on{color:#fff;border-color:var(--pr)}
+.pvp{position:sticky;top:78px;padding:12px}
+.pvbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap}
+.pvbox{max-height:calc(100vh - 190px);overflow:auto;border-radius:14px;margin:0 auto;transition:max-width .3s}.pvbox.m{max-width:390px}
+.lrow{border:1px solid var(--b);border-radius:12px;padding:12px;margin-bottom:12px;background:#0e1530}
+.lrow.drag{opacity:.4}.lrow.over{border-color:var(--pr);box-shadow:0 0 0 2px #3b82f655}
+.lh{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}.lh input[type=text]{flex:1;min-width:120px}
+.grip{cursor:grab;color:var(--mu);padding:4px;border-radius:6px;user-select:none}.grip:hover{background:#243056}
+.lnum{background:#243056;border-radius:8px;padding:2px 9px;font-weight:700;font-size:.85rem}
+.sw{display:flex;align-items:center;gap:6px;font-size:.8rem;color:var(--mu);cursor:pointer}
+.fs{border:1px solid var(--b);border-radius:12px;padding:12px 14px 2px;margin:0 0 14px}.fs legend{padding:0 8px;color:#c4d0f3;font-weight:700;font-size:.85rem}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.ov{color:#fff;font-weight:700}
+.logo-pv{width:54px;height:54px;border-radius:12px;object-fit:contain;background:#0b1020;border:1px solid var(--b)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.adchk{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--b);border-radius:10px;margin-bottom:8px}
+@media(max-width:1100px){.ed-grid{grid-template-columns:1fr}.pvp{position:static}}
+@media(max-width:900px){.adm{grid-template-columns:1fr}.side{position:fixed;left:0;top:0;width:270px;transform:translateX(-100%);transition:transform .25s}.side.open{transform:none;box-shadow:0 0 0 100vmax #0008}.mbtn{display:inline-flex}.top{padding:12px 14px}#view{padding:14px}}
+</style>
+</head>
+<body>
+<div id="app"><div class="loader"><div><div class="spin"></div><p>Loading…</p></div></div></div>
+<div id="toasts" aria-live="polite"></div>
+<noscript><p style="padding:2rem">LK Link Unlocker needs JavaScript to run.</p></noscript>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,orderBy,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* =====================================================================
+   1) FIREBASE CONFIG  –  paste YOUR web-app config here (it is safe to be public;
+      security comes from firestore.rules + admin custom claims).
+   ===================================================================== */
+const FIREBASE_CONFIG={
+  apiKey:"AIzaSyA6hWhbms78gCSUZMNd-g1QdIjVm9_Y8as",
+  authDomain:"adclicker-6af72.firebaseapp.com",
+  projectId:"adclicker-6af72",
+  storageBucket:"adclicker-6af72.firebasestorage.app",
+  messagingSenderId:"663807177482",
+  appId:"1:663807177482:web:d407acaad12462cd48c0f3"
+};
+const FUNCTIONS_REGION="us-central1";
+/* ===================================================================== */
+
+const FBV="https://www.gstatic.com/firebasejs/10.12.2/";
+const CONFIGURED=!/^YOUR_/.test(FIREBASE_CONFIG.apiKey);
+let app=null,db=null;
+if(CONFIGURED){app=initializeApp(FIREBASE_CONFIG);db=getFirestore(app)}
+
+/* ---------------- utils ---------------- */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rid=(n=12)=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('');
+const validUrl=u=>{try{return ['http:','https:'].includes(new URL(String(u).trim()).protocol)}catch{return false}};
+const safeImg=u=>/^https?:\/\//i.test(u||'')||/^data:image\/(png|jpe?g|webp|gif);base64,/i.test(u||'');
+const clone=o=>JSON.parse(JSON.stringify(o));
+const isObj=o=>o&&typeof o==='object'&&!Array.isArray(o);
+const deepMerge=(a,b)=>{for(const k in b||{}){if(isObj(b[k])){if(!isObj(a[k]))a[k]={};deepMerge(a[k],b[k])}else a[k]=b[k]}return a};
+const getPath=(o,p)=>p.split('.').reduce((x,k)=>x==null?x:x[k],o);
+const setPath=(o,p,v)=>{const ks=p.split('.');const last=ks.pop();let x=o;for(const k of ks){if(x[k]==null)x[k]={};x=x[k]}x[last]=v};
+const slugify=s=>String(s).toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60);
+const fmt=n=>(+n||0).toLocaleString();
+const fdate=t=>{try{return (t.toDate?t.toDate():new Date(t)).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'})}catch{return '—'}};
+const BASE=location.href.split(/[?#]/)[0].replace(/\/(index|admin|login|404)\.html$/,'/');
+const pubUrl=s=>`${BASE}?page=${encodeURIComponent(s)}`;
+const mem={};const ssGet=k=>{try{return JSON.parse(sessionStorage.getItem(k))}catch{return mem[k]||null}};const ssSet=(k,v)=>{try{sessionStorage.setItem(k,JSON.stringify(v))}catch{mem[k]=v}};
+const vid=()=>{let v;try{v=localStorage.getItem('lk_vid');if(!v){v='v'+rid(26);localStorage.setItem('lk_vid',v)}}catch{v=mem.vid||(mem.vid='v'+rid(26))}return v};
+const P={dash:'M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z',list:'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',plus:'M12 5v14M5 12h14',ad:'M3 11v2a1 1 0 001 1h3l5 4V6L7 10H4a1 1 0 00-1 1zM16 8a5 5 0 010 8',chart:'M3 3v18h18M7 15l4-4 3 3 5-6',brush:'M12 3a9 9 0 100 18c1.5 0 2-1 1.5-2s0-2 1.5-2h2a3 3 0 003-3c0-5-4.500-11-8-11z',set:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',user:'M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 3a4 4 0 110 8 4 4 0 010-8z',out:'M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9',ext:'M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3',lock:'M5 11h14v10H5zM8 11V7a4 4 0 118 0v4',check:'M5 13l4 4L19 7',menu:'M3 6h18M3 12h18M3 18h18',drag:'M9 5h.01M9 12h.01M9 19h.01M15 5h.01M15 12h.01M15 19h.01',up:'M18 15l-6-6-6 6',down:'M6 9l6 6 6-6',copy:'M9 9h11v11H9zM5 15H4V4h11v1',trash:'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14',eye:'M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8zM12 9a3 3 0 110 6 3 3 0 010-6z',edit:'M12 20h9M16.500 3.500a2.100 2.100 0 013 3L7 19l-4 1 1-4z',link:'M10 13a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1M14 11a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1'};
+const ic=(n,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+const loader=m=>`<div class="loader"><div><div class="spin"></div><p>${esc(m||'Loading…')}</p></div></div>`;
+function toast(m,t=''){const el=document.createElement('div');el.className='toast '+t;el.textContent=m;$('#toasts').append(el);setTimeout(()=>el.remove(),t==='err'?6500:3500)}
+function modal(html,wide){const m=document.createElement('div');m.className='mdl';m.innerHTML=`<div class="mdl-b${wide?' wide':''}" role="dialog" aria-modal="true">${html}</div>`;const close=()=>{m.remove();document.removeEventListener('keydown',kd)};const kd=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',kd);m.addEventListener('mousedown',e=>{if(e.target===m)close()});document.body.append(m);return {el:m,close}}
+const confirmBox=(msg,ok='Delete')=>new Promise(res=>{const m=modal(`<h3>Please confirm</h3><p style="color:var(--mu)">${esc(msg)}</p><div class="mdl-f"><button class="btn" data-x="0">Cancel</button><button class="btn btn-d" data-x="1">${esc(ok)}</button></div>`);m.el.onclick=e=>{const b=e.target.closest('[data-x]');if(b){m.close();res(b.dataset.x==='1')}};m.el.addEventListener('keydown',()=>{})});
+const fsErr=e=>e?.code==='permission-denied'?'Permission denied. Check that you are signed in as an administrator and your Firestore rules are deployed.':e?.code==='unavailable'?'Network problem – could not reach Firebase.':e?.code==='failed-precondition'?'A Firestore index is missing. Run: firebase deploy --only firestore:indexes':'Something went wrong. Please try again.';
+const brandMark=`<span class="mark">${ic('lock')}</span>`;
+
+/* ---------------- design system ---------------- */
+const BASE_LAYOUT={layout:{maxWidth:720,buttonWidth:100,align:'center',spacing:20,radius:16,card:'elevated',headerPos:'center',footerPos:'center'},typography:{font:'Inter',headingSize:34,descSize:16,btnSize:16,weight:600}};
+const PRESETS={
+ 'Modern Blue':{bg:{type:'gradient',color:'#0b1020',color2:'#16337a',angle:160,image:''},colors:{primary:'#3b82f6',secondary:'#8b5cf6',button:'#2563eb',buttonText:'#ffffff',heading:'#ffffff',text:'#b6c2e2',border:'#26355f',card:'#111a38'}},
+ 'Dark Professional':{bg:{type:'solid',color:'#0f1115',color2:'#1a1d24',angle:160,image:''},colors:{primary:'#6366f1',secondary:'#a78bfa',button:'#4f46e5',buttonText:'#ffffff',heading:'#f4f4f5',text:'#a1a1aa',border:'#2a2d36',card:'#171a21'}},
+ 'Purple Gradient':{bg:{type:'gradient',color:'#2e1065',color2:'#7e22ce',angle:135,image:''},colors:{primary:'#c084fc',secondary:'#f472b6',button:'#9333ea',buttonText:'#ffffff',heading:'#ffffff',text:'#e9d5ff',border:'#7e3fc4',card:'#3b0f7a'}},
+ 'Minimal White':{bg:{type:'solid',color:'#f6f7fb',color2:'#e8ecf8',angle:160,image:''},colors:{primary:'#2563eb',secondary:'#7c3aed',button:'#111827',buttonText:'#ffffff',heading:'#0f172a',text:'#475569',border:'#e2e8f0',card:'#ffffff'}},
+ 'Green Technology':{bg:{type:'gradient',color:'#02140d',color2:'#065f46',angle:150,image:''},colors:{primary:'#10b981',secondary:'#06b6d4',button:'#059669',buttonText:'#ffffff',heading:'#ecfdf5',text:'#a7f3d0',border:'#115e45',card:'#06281c'}}
+};
+const DEFAULT_DESIGN=deepMerge(clone(BASE_LAYOUT),clone(PRESETS['Modern Blue']));
+const DEFAULT_SETTINGS={siteName:'LK Link Unlocker',logo:'',defaultDuration:10,footerText:'',privacyUrl:'',privacyText:'',contactUrl:'',seoDescription:'Unlock links one step at a time with a transparent countdown.',analyticsEnabled:true,design:DEFAULT_DESIGN};
+const FONTS=['Inter','Poppins','Roboto','Montserrat','Nunito','Open Sans','Merriweather','Georgia','system-ui','monospace'];
+const POS=[['above-heading','Above the page heading'],['below-description','Below the page description'],['above-first-button','Above the first destination button'],['between-links','Between destination link sections'],['below-links','Below destination link sections'],['before-footer','Between main content and footer'],['footer','Footer advertisement area']];
+const resolveDesign=(s,c)=>{const d=deepMerge(clone(DEFAULT_DESIGN),clone(s?.design||{}));if(c?.design?.override)deepMerge(d,clone(c.design));return d};
+const loadedFonts=new Set();
+function loadFont(f){if(['Georgia','system-ui','monospace'].includes(f)||loadedFonts.has(f))return;loadedFonts.add(f);const l=document.createElement('link');l.rel='stylesheet';l.href=`https://fonts.googleapis.com/css2?family=${encodeURIComponent(f).replace(/%20/g,'+')}:wght@400;500;600;700;800&display=swap`;document.head.append(l)}
+function applyDesign(el,d){
+ const v=(k,x)=>el.style.setProperty(k,x),C=d.colors,L=d.layout,T=d.typography,bg=d.bg;
+ Object.entries({primary:C.primary,secondary:C.secondary,btn:C.button,btnText:C.buttonText,heading:C.heading,text:C.text,border:C.border,card:C.card}).forEach(([k,x])=>v('--'+k,x));
+ v('--radius',L.radius+'px');v('--maxw',L.maxWidth+'px');v('--btnw',L.buttonWidth+'%');v('--gap',L.spacing+'px');
+ const j={left:'flex-start',center:'center',right:'flex-end'};v('--aj',j[L.align]||'center');v('--hj',j[L.headerPos]||'center');v('--fj',j[L.footerPos]||'center');v('--ha',L.headerPos||'center');v('--fa',L.footerPos||'center');
+ loadFont(T.font);v('--font',`"${T.font}",system-ui,-apple-system,"Segoe UI",sans-serif`);v('--h1',T.headingSize+'px');v('--dsz',T.descSize+'px');v('--bsz',T.btnSize+'px');v('--fw',T.weight);
+ el.style.background=bg.type==='image'&&safeImg(bg.image)?`linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.45)),url("${bg.image.replace(/"/g,'%22')}") center/cover no-repeat`:bg.type==='gradient'?`linear-gradient(${bg.angle}deg,${bg.color},${bg.color2})`:bg.color;
+ el.dataset.card=L.card;
+}
+function setMeta(n,c,attr='name'){let m=document.head.querySelector(`meta[${attr}="${n}"]`);if(!m){m=document.createElement('meta');m.setAttribute(attr,n);document.head.append(m)}m.setAttribute('content',c||'')}
+
+/* ---------------- Firebase helpers ---------------- */
+let _auth;const authMod=()=>_auth||(_auth=import(/* @vite-ignore */FBV+'firebase-auth.js'));
+let FN;async function callFn(name,data){if(!FN){const F=await import(/* @vite-ignore */FBV+'firebase-functions.js');FN={F,fns:F.getFunctions(app,FUNCTIONS_REGION)}}return (await FN.F.httpsCallable(FN.fns,name)(data)).data}
+async function loadSettings(){try{const s=await getDoc(doc(db,'settings','global'));return deepMerge(clone(DEFAULT_SETTINGS),s.exists()?s.data():{})}catch(e){console.warn(e);return clone(DEFAULT_SETTINGS)}}
+async function track(campaignId,eventType,linkId){if(!CONFIGURED)return;try{await callFn('trackEvent',{campaignId,eventType,linkId:linkId||null,visitorId:vid()})}catch(e){console.debug('analytics unavailable')}}
+
+/* =====================================================================
+   PUBLIC UNLOCKER
+   ===================================================================== */
+const DEMO={id:'demo',title:'Demo Unlocker Page',description:'This is a demo of the sequential unlocking experience. Open each link in order and wait for the countdown.',status:'published',defaultDuration:5,links:[
+ {id:'d1',title:'First Website',url:'https://example.com',description:'Open the first destination.',duration:5,enabled:true,order:1},
+ {id:'d2',title:'Second Website',url:'https://example.org',description:'Unlocked after link 1.',duration:5,enabled:true,order:2},
+ {id:'d3',title:'Third Website',url:'https://example.net',description:'The final step.',duration:5,enabled:true,order:3}],completion:{message:'You have unlocked every link.',buttonLabel:'',buttonUrl:''},adSettings:{enabled:true,excluded:[]},design:{override:false}};
+
+function screen(inner,wide){$('#app').innerHTML=`<div class="scr"><div class="card${wide?' wide':''}">${inner}</div></div>`}
+function errorScreen(title,msg,actions=[]){screen(`<div class="brand">${brandMark}LK Link Unlocker</div><h1>${esc(title)}</h1><p>${esc(msg)}</p><div class="row" style="margin-top:16px">${actions.map((a,i)=>`<button class="btn btn-p" data-a="${i}">${esc(a[0])}</button>`).join('')}<a class="btn" href="${BASE}">Home</a></div>`);$$('[data-a]').forEach(b=>b.onclick=actions[+b.dataset.a][1])}
+function setupNotice(admin){screen(`<div class="brand">${brandMark}LK Link Unlocker</div><h1>Firebase isn’t configured yet</h1><p>${admin?'The admin dashboard':'This site'} needs your Firebase project settings.</p><ol><li>Create a Firebase project and a web app.</li><li>Open <code>index.html</code> and paste the config into <code>FIREBASE_CONFIG</code>.</li><li>Deploy <code>firestore.rules</code> and the Cloud Functions (see README).</li></ol><div class="row" style="margin-top:14px"><a class="btn btn-p" href="${BASE}?page=demo">Try the demo unlocker page</a></div>`,true)}
+
+async function fetchCampaign(slug){
+ try{const s=await getDoc(doc(db,'campaigns',slug));if(s.exists())return {c:{id:s.id,...s.data()}}}
+ catch(e){if(e.code!=='permission-denied')throw e}
+ // Unpublished / missing pages are denied by rules. Admins may still preview them.
+ try{const M=await authMod();const au=M.getAuth(app);const u=await new Promise(r=>{const un=M.onAuthStateChanged(au,x=>{un();r(x)})});if(!u)return null;const t=await u.getIdTokenResult();if(t.claims.admin!==true)return null;const s=await getDoc(doc(db,'campaigns',slug));return s.exists()?{c:{id:s.id,...s.data()},preview:true}:null}catch{return null}
+}
+async function loadPublicAds(){const q=await getDocs(query(collection(db,'advertisements'),where('enabled','==',true)));return q.docs.map(d=>({id:d.id,...d.data()}))}
+const adsFor=(ads,c)=>c.adSettings?.enabled===false?[]:ads.filter(a=>a.enabled!==false&&!(c.adSettings?.excluded||[]).includes(a.id)&&(a.pageScope!=='selected'||(a.pages||[]).includes(c.id)));
+
+async function bootPublic(slug){
+ const root=$('#app');root.innerHTML=loader('Loading page…');
+ const slow=setTimeout(()=>{const p=$('.loader p');if(p)p.textContent='Still loading… your connection seems slow.'},6000);
+ try{
+  if(!CONFIGURED){clearTimeout(slow);return slug==='demo'?renderPublic(clone(DEMO),clone(DEFAULT_SETTINGS),[],{demo:true}):setupNotice()}
+  if(!/^[a-z0-9-]{3,60}$/.test(slug)){clearTimeout(slow);return errorScreen('Invalid page link','This link doesn’t look right. Please check the address and try again.')}
+  const [s,r]=await Promise.all([loadSettings(),fetchCampaign(slug)]);clearTimeout(slow);
+  if(!r)return errorScreen('Page not available','This page doesn’t exist, was removed, or hasn’t been published yet.');
+  const ads=r.preview?[]:await loadPublicAds().catch(()=>[]);
+  renderPublic(r.c,s,ads,{adminPreview:r.preview||r.c.status!=='published'});
+ }catch(e){clearTimeout(slow);console.error(e);errorScreen('Connection problem','We couldn’t load this page. Please check your internet connection and try again.',[['Retry',()=>location.reload()]])}
+}
+function renderPublic(c,s,ads,f={}){
+ const host=$('#app');host.innerHTML='';
+ document.title=`${c.title} · ${s.siteName||'LK Link Unlocker'}`;
+ const desc=c.description||s.seoDescription||'';setMeta('description',desc);setMeta('og:title',c.title,'property');setMeta('og:description',desc,'property');setMeta('og:url',pubUrl(c.id),'property');
+ if(safeImg(c.logo||s.logo)&&!/^data:/.test(c.logo||s.logo))setMeta('og:image',c.logo||s.logo,'property');
+ if(f.adminPreview||f.demo)setMeta('robots','noindex,nofollow');
+ const banner=f.adminPreview?'Preview mode – this page is not published, so it is hidden from visitors and not tracked.':f.demo?'Demo mode – Firebase isn’t configured yet. Nothing is saved or tracked.':'';
+ const quiet=f.adminPreview||f.demo||s.analyticsEnabled===false;
+ mountUnlocker(host,{c,s,design:resolveDesign(s,c),ads:adsFor(ads,c),banner,track:(t,l)=>{if(!quiet)track(c.id,t,l)}});
+ if(!quiet){const k='lk:view:'+c.id;if(!ssGet(k)){ssSet(k,1);track(c.id,'view')}}
+}
+
+const adSlot=a=>`<aside class="lk-ad" data-ad="${esc(a.id)}" aria-label="Advertisement"><span class="lk-ad-l">Advertisement</span><div class="slot"></div></aside>`;
+function mountAds(root,ads,preview){
+ $$('.lk-ad',root).forEach(el=>{
+  const a=ads.find(x=>x.id===el.dataset.ad),slot=$('.slot',el);if(!a)return;
+  if(preview){slot.innerHTML=`<div class="ph"><b>${esc(a.name)}</b> · ${esc(a.network||'ad')}<br>Placeholder only – ads never run inside the admin.</div>`;return}
+  if(a.render==='inline'){slot.innerHTML=a.snippet;$$('script',slot).forEach(o=>{const n=document.createElement('script');[...o.attributes].forEach(at=>n.setAttribute(at.name,at.value));n.text=o.textContent;o.replaceWith(n)});return}
+  const f=document.createElement('iframe');f.title='Advertisement';f.loading='lazy';f.style.height='90px';
+  f.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox allow-forms');
+  f.srcdoc=`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base target="_blank"><style>html,body{margin:0;padding:0;background:transparent}body{display:flex;flex-direction:column;align-items:center;overflow:hidden}</style></head><body>${a.snippet}<script>(function(){function s(){parent.postMessage({lkAd:1,h:document.documentElement.scrollHeight},"*")}addEventListener("load",s);try{new ResizeObserver(s).observe(document.body)}catch(e){}setInterval(s,1500)})()<\/script></body></html>`;
+  slot.append(f);
+ });
+}
+window.addEventListener('message',e=>{if(e.data&&e.data.lkAd){const f=$$('.lk-ad iframe').find(x=>x.contentWindow===e.source);if(f)f.style.height=Math.min(Math.max(+e.data.h||0,0),1200)+'px'}});
+
+function mountUnlocker(host,o){
+ const {c,s,design,ads=[],preview}=o;
+ const links=(c.links||[]).filter(l=>l&&l.enabled!==false&&validUrl(l.url)).map((l,i)=>({...l,id:l.id||'l'+i})).sort((a,b)=>(a.order||0)-(b.order||0));
+ const n=links.length;
+ const durOf=l=>Math.min(3600,Math.max(1,Math.round(+l.duration||+c.defaultDuration||+s.defaultDuration||10)));
+ const key='lk:st:'+(c.id||'x');
+ const st=(!preview&&ssGet(key))||{t:{},c:{}};st.t=st.t||{};st.c=st.c||{};
+ const save=()=>{if(!preview)ssSet(key,st)};
+ const A=pos=>ads.filter(a=>a.position===pos).map(adSlot).join('');
+ const btw=ads.filter(a=>a.position==='between-links');
+ const btwAt=i=>btw.filter((a,j)=>Math.min(j,Math.max(0,n-2))===i).map(a=>`<li class="adli">${adSlot(a)}</li>`).join('');
+ const logo=c.logo||s.logo,hdr=c.headerText||s.siteName||'LK Link Unlocker';
+ const year=new Date().getFullYear();
+ const privacy=validUrl(s.privacyUrl)?s.privacyUrl:`${BASE}?view=privacy`;
+ const comp=c.completion||{};
+ const finalUrl=validUrl(comp.buttonUrl)?comp.buttonUrl:(links.length?links[links.length-1].url:'');
+ const finalButton=validUrl(finalUrl)?`<a class="lk-btn" style="width:auto" target="_blank" rel="noopener noreferrer" href="${esc(finalUrl)}">${esc(comp.buttonLabel||'Link Unlocked')} ${ic('ext')}</a>`:'';
+ const stepHtml=(l,i)=>`<li class="step" data-i="${i}" data-s="locked">
+  <div class="step-head"><span class="num" aria-hidden="true"><b>${i+1}</b>${ic('lock','i-lock')}${ic('check','i-check')}</span><div class="meta"><h2>${esc(l.title)}</h2></div><span class="badge">Locked</span></div>
+  <div class="step-body"><div class="inner"><div class="pad">
+   ${l.description?`<p class="sdesc">${esc(l.description)}</p>`:''}
+   <div class="act"><button type="button" class="lk-btn" data-act="visit" disabled><span class="bn">${i+1}</span><span class="bl"></span>${ic('ext')}</button></div>
+   <p class="hint">Click the button to open the link in a new tab. A ${durOf(l)}-second waiting period then starts on this page.</p>
+   <div class="wait" role="status"><div class="ring"><svg viewBox="0 0 52 52" aria-hidden="true"><circle class="r0" cx="26" cy="26" r="22"/><circle class="r1" cx="26" cy="26" r="22"/></svg><span class="cd">0</span></div><div><p class="wm">Please wait… next link unlocks in <b class="cs">0</b>s</p><p class="wsub">Your link opened in a new tab. Keep this tab open – the timer keeps running.</p><a class="reopen" target="_blank" rel="noopener noreferrer" href="#">Open the link again</a></div></div>
+   <p class="blocked hide">Your browser blocked the pop-up. <a class="manual" target="_blank" rel="noopener noreferrer" href="#">Open the link manually</a> – the countdown starts when you do.</p>
+  </div></div></div></li>`;
+ host.innerHTML=`<div class="lk${preview?' pv':''}">${o.banner?`<div class="lk-banner" role="status">${esc(o.banner)}</div>`:''}<div class="lk-wrap">
+  <header class="lk-head">${safeImg(logo)?`<img class="lk-logo" src="${esc(logo)}" alt="" loading="lazy">`:`<span class="lk-mark">${ic('lock')}</span>`}<span>${esc(hdr)}</span></header>
+  ${A('above-heading')}
+  <section class="lk-hero"><h1>${esc(c.title||'Untitled page')}</h1>${c.description?`<p>${esc(c.description)}</p>`:''}<p class="how">Open each link in order. After a link opens in a new tab, a short waiting period runs on this page before the next link unlocks. This is a simple timer – we can’t see what happens on other sites.</p></section>
+  ${A('below-description')}
+  ${n?`<div class="prog-w"><div style="display:flex;justify-content:space-between"><span class="pt">0 of ${n} links unlocked</span><span class="pp">0%</span></div><div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="0"><i></i></div></div>`:''}
+  ${A('above-first-button')}
+  ${n?`<ol class="steps">${links.map((l,i)=>stepHtml(l,i)+btwAt(i)).join('')}</ol>`:`<div class="empty-note">No links have been added to this page yet.</div>`}
+  ${A('below-links')}
+  <div class="done-card"><div><div class="done-in" role="status"><div class="done-ic">${ic('check')}</div><h2>All links unlocked!</h2><p>${esc(comp.message||'You have completed every step.')}</p><div class="final-action"></div><p style="font-size:.9em">Thank you for your patience – we really appreciate it.</p></div></div></div>
+  ${A('before-footer')}
+  <footer class="lk-foot">${esc(c.footerText||s.footerText||`© ${year} ${s.siteName||'LK Link Unlocker'}`)}<nav aria-label="Footer"><a href="${esc(privacy)}">Privacy Policy</a>${validUrl(s.contactUrl)||/^mailto:/.test(s.contactUrl||'')?`<a href="${esc(s.contactUrl)}">Contact</a>`:''}<a href="${BASE}">LK Link Unlocker</a></nav>${A('footer')}</footer>
+ </div></div>`;
+ const root=host.firstElementChild;applyDesign(root,design);mountAds(root,ads,preview);
+ const steps=$$('.step',root),doneCard=$('.done-card',root),finalAction=$('.final-action',root),prevS=[];let status=[];
+ const labelOf=(l,i,s2,secs)=>s2==='ready'?(l.buttonLabel||`Visit Link ${i+1}`):s2==='waiting'?`Waiting… ${secs}s`:s2==='done'?'Completed':'Locked';
+ const TXT={locked:'Locked',ready:'Ready',waiting:'Waiting',done:'Completed'};
+ function update(){
+  const now=Date.now();let prevDone=true,doneCount=0,minSecs=0;status=[];
+  links.forEach((l,i)=>{
+   let s2,rem=0;
+   if(preview){s2=n>1?(i===0?'done':i===1?'ready':'locked'):'ready'}
+   else{let t=st.t[l.id];if(t&&t>now+2000){t=now;st.t[l.id]=t;save()}
+    if(prevDone&&t){const total=durOf(l)*1000,el=now-t;if(el>=total)s2='done';else{s2='waiting';rem=total-el}}else s2=prevDone?'ready':'locked'}
+   prevDone=s2==='done';if(prevDone)doneCount++;status.push(s2);
+   const li=steps[i],secs=Math.ceil(rem/1000),was=prevS[i];
+   if(was!==s2){li.dataset.s=s2;$('.badge',li).textContent=TXT[s2];
+    if(s2==='ready'||s2==='waiting'||s2==='done'){const a=$('.reopen',li);a.href=l.url;$('.manual',li).href=l.url}
+    if(was==='locked'&&s2==='ready'&&!preview)setTimeout(()=>li.scrollIntoView({behavior:'smooth',block:'center'}),250);
+    if(s2==='done'&&!st.c[l.id]&&!preview){st.c[l.id]=1;save();o.track&&o.track('linkComplete',l.id)}
+    if(s2!=='waiting')$('.blocked',li).classList.add('hide');
+    prevS[i]=s2}
+   const b=$('.lk-btn',li);b.disabled=s2!=='ready';b.setAttribute('aria-disabled',String(s2!=='ready'));$('.bl',li).textContent=labelOf(l,i,s2,secs);
+   if(s2==='waiting'){if(!minSecs)minSecs=secs;$('.cs',li).textContent=secs;$('.cd',li).textContent=secs;$('.r1',li).style.strokeDashoffset=(138.23*(1-rem/(durOf(l)*1000))).toFixed(2)}
+  });
+  const pct=n?Math.round(doneCount/n*100):0;
+  if(n){$('.pt',root).textContent=`${doneCount} of ${n} links unlocked`;$('.pp',root).textContent=pct+'%';$('.prog i',root).style.width=pct+'%';const pb=$('.prog',root);pb.setAttribute('aria-valuenow',doneCount)}
+  if(!preview)document.title=(minSecs?`(${minSecs}s) `:'')+(c.title||document.title.replace(/^\(\d+s\) /,''));
+  if(n&&doneCount===n){if(!doneCard.classList.contains('open')){finalAction.innerHTML=finalButton;doneCard.classList.add('open');if(!preview)setTimeout(()=>doneCard.scrollIntoView({behavior:'smooth',block:'center'}),300)}
+   if(!st.cc&&!preview){st.cc=1;save();o.track&&o.track('complete')}}
+  else{doneCard.classList.remove('open');finalAction.innerHTML=''}
+ }
+ function begin(i){const l=links[i];if(!l||status[i]!=='ready')return;st.t[l.id]=Date.now();save();o.track&&o.track('click',l.id);update()}
+ function visit(i){
+  if(preview)return;const l=links[i];if(!l||status[i]!=='ready')return;
+  let w=null;try{w=window.open(l.url,'_blank')}catch{}
+  if(!w){const li=steps[i];$('.blocked',li).classList.remove('hide');$('.manual',li).href=l.url;return}
+  try{w.opener=null}catch{}
+  begin(i);
+ }
+ root.addEventListener('click',e=>{
+  if(preview){if(e.target.closest('a')&&!e.target.closest('.lk-foot'))e.preventDefault();return}
+  const b=e.target.closest('[data-act=visit]');if(b){visit(+b.closest('.step').dataset.i);return}
+  const m=e.target.closest('.manual');if(m)begin(+m.closest('.step').dataset.i);
+ });
+ update();const tm=setInterval(update,250);document.addEventListener('visibilitychange',update);window.addEventListener('focus',update);
+ return {destroy(){clearInterval(tm);document.removeEventListener('visibilitychange',update);window.removeEventListener('focus',update)}};
+}
+
+/* ---------------- home / privacy ---------------- */
+function bootHome(){
+ applyDesign(document.body,DEFAULT_DESIGN);document.body.style.background='';
+ $('#app').innerHTML=`<div class="scr"><div class="card wide"><div class="brand">${brandMark}LK Link Unlocker</div><h1>Sequential link unlocking, done right.</h1><p>Each unlocker page reveals its links one at a time. Open a link, wait out a transparent countdown, then continue to the next step.</p><div class="row" style="margin-top:18px">${CONFIGURED?'':`<a class="btn btn-p" href="${BASE}?page=demo">Try the demo</a>`}<a class="btn ${CONFIGURED?'btn-p':''}" href="${BASE}?view=admin">Admin sign in</a></div>${CONFIGURED?'':`<div class="note">Firebase isn’t configured yet – edit <code>FIREBASE_CONFIG</code> in <code>index.html</code>.</div>`}</div></div>`;
+}
+async function bootPrivacy(){
+ $('#app').innerHTML=loader();const s=CONFIGURED?await loadSettings():clone(DEFAULT_SETTINGS);
+ const txt=s.privacyText||`What we collect\nTo count visits we store a random, anonymous identifier in your browser (localStorage). It is not linked to your name, e-mail or IP address. We record page views, clicks on link buttons and completed unlocking sessions. A temporary hashed value derived from your network address may be used for a few minutes to prevent abuse; raw IP addresses are not stored.\n\nProgress\nYour unlocking progress is kept in your browser’s session storage so a refresh doesn’t reset the countdown.\n\nAdvertising\nThis site may show ads from third-party networks (for example Adsterra). Those networks may use cookies or similar technologies under their own privacy policies.\n\nContact\nQuestions? Use the contact link in the footer if one is provided.`;
+ screen(`<div class="brand">${brandMark}${esc(s.siteName)}</div><h1>Privacy Policy</h1><div style="white-space:pre-line;color:var(--mu)">${esc(txt)}</div><div class="row" style="margin-top:16px"><a class="btn" href="${BASE}">← Back</a></div>`,true);
+ document.title='Privacy Policy · '+s.siteName;
+}
+
+/* =====================================================================
+   ADMIN
+   ===================================================================== */
+let AU=null,USER=null,shellBuilt=false;
+const D={camps:null,stats:{},ads:null,settings:null};
+const authErr=e=>({'auth/invalid-credential':'Incorrect email or password.','auth/wrong-password':'Incorrect email or password.','auth/user-not-found':'Incorrect email or password.','auth/invalid-email':'Please enter a valid email address.','auth/user-disabled':'This account has been disabled.','auth/too-many-requests':'Too many attempts. Please wait a few minutes and try again.','auth/network-request-failed':'Network error. Check your connection.','auth/requires-recent-login':'Please sign in again before changing your password.','auth/weak-password':'Password must be at least 8 characters.'}[e?.code]||'Sign-in failed. Please try again.');
+
+async function bootAdmin(){
+ setMeta('robots','noindex,nofollow');document.title='Admin · LK Link Unlocker';
+ if(!CONFIGURED)return setupNotice(true);
+ $('#app').innerHTML=loader('Checking session…');
+ const M=await authMod();const auth=M.getAuth(app);AU={M,auth};
+ M.onAuthStateChanged(auth,async u=>{
+  if(!u){shellBuilt=false;USER=null;return loginScreen()}
+  try{
+   const t=await u.getIdTokenResult(true);
+   if(t.claims.admin!==true)return unauthorizedScreen(u);
+   USER=u;
+   const ref=doc(db,'users',u.uid);const ex=await getDoc(ref).catch(()=>null);
+   setDoc(ref,{email:u.email,role:'admin',lastLogin:serverTimestamp(),...(ex&&ex.exists()?{}:{createdAt:serverTimestamp()})},{merge:true}).catch(()=>{});
+   if(!shellBuilt)buildShell();route();
+  }catch(e){console.error(e);screen(`<h1>Connection problem</h1><p>Couldn’t verify your account. Check your connection.</p><button class="btn btn-p" onclick="location.reload()">Retry</button>`)}
+ });
+}
+function loginScreen(msg){
+ screen(`<div class="brand">${brandMark}LK Link Unlocker</div><h1>Admin sign in</h1><p>Authorized administrators only.</p>
+ <form id="lf" novalidate><div id="lmsg">${msg?`<div class="err">${esc(msg)}</div>`:''}</div>
+ <label class="fld"><span class="l">Email</span><input type="email" id="em" autocomplete="username" required></label>
+ <label class="fld"><span class="l">Password</span><input type="password" id="pw" autocomplete="current-password" required></label>
+ <button class="btn btn-p btn-w" id="lb">Sign in</button></form>
+ <div class="row" style="justify-content:space-between;margin-top:14px"><button class="btn btn-sm" id="fp" type="button">Forgot password?</button><a class="btn btn-sm" href="${BASE}">← Public site</a></div>`);
+ const show=(m,k='err')=>$('#lmsg').innerHTML=`<div class="${k}">${esc(m)}</div>`;
+ $('#lf').onsubmit=async e=>{e.preventDefault();const em=$('#em').value.trim(),pw=$('#pw').value;if(!em||!pw)return show('Enter your email and password.');
+  $('#lb').disabled=true;$('#lb').textContent='Signing in…';
+  try{await AU.M.signInWithEmailAndPassword(AU.auth,em,pw)}catch(er){show(authErr(er));$('#lb').disabled=false;$('#lb').textContent='Sign in'}};
+ $('#fp').onclick=async()=>{const em=$('#em').value.trim();if(!em)return show('Enter your email above first.');try{await AU.M.sendPasswordResetEmail(AU.auth,em)}catch(er){if(er.code==='auth/invalid-email')return show(authErr(er))}show('If an account exists for that email, a reset link has been sent.','ok')};
+}
+function unauthorizedScreen(u){screen(`<div class="brand">${brandMark}LK Link Unlocker</div><h1>Access denied</h1><div class="err">The account <b>${esc(u.email)}</b> is not an administrator.</div><p>Admin rights are granted only through Firebase custom claims. See the README for how to create the first administrator.</p><div class="row" style="margin-top:14px"><button class="btn btn-p" id="so">Sign out</button><a class="btn" href="${BASE}">Public site</a></div>`);$('#so').onclick=()=>AU.M.signOut(AU.auth)}
+
+const NAV=[['dashboard','Dashboard','dash'],['pages','All Unlocker Pages','list'],['new','Create New Page','plus'],['ads','Advertisement Manager','ad'],['analytics','Analytics','chart'],['design','Design Customization','brush'],['settings','General Settings','set'],['account','Account Settings','user']];
+function buildShell(){
+ shellBuilt=true;
+ $('#app').innerHTML=`<div class="adm"><aside class="side" id="side"><div class="brand">${brandMark}LK Link Unlocker</div>${NAV.map(([h,l,i])=>`<a href="#/${h}" data-nav="${h}">${ic(i)} ${l}</a>`).join('')}<div class="sp"></div><button class="nv" id="logout">${ic('out')} Logout</button></aside>
+ <div><header class="top"><button class="btn btn-sm mbtn" id="mb" aria-label="Menu">${ic('menu')}</button><h1 id="ttl"></h1><span class="u">${esc(USER.email)}</span></header><main id="view"></main></div></div>`;
+ $('#logout').onclick=()=>AU.M.signOut(AU.auth);$('#mb').onclick=()=>$('#side').classList.toggle('open');
+ $('#side').addEventListener('click',e=>{if(e.target.closest('a'))$('#side').classList.remove('open')});
+ window.addEventListener('hashchange',()=>{if(USER)route()});
+}
+const ROUTES={dashboard:()=>viewDashboard(),pages:()=>viewPages(),new:()=>viewEditor(null),edit:a=>viewEditor(a),ads:()=>viewAds(),analytics:()=>viewAnalytics(),design:()=>viewDesign(),settings:()=>viewSettings(),account:()=>viewAccount()};
+let curPV=null,routeTok=0;
+async function route(){
+ const [,name='dashboard',arg]=location.hash.split('/');const fn=ROUTES[name]||ROUTES.dashboard;const tok=++routeTok;
+ curPV?.destroy();curPV=null;
+ $$('[data-nav]').forEach(a=>a.classList.toggle('on',a.dataset.nav===(name==='edit'?'pages':name)));
+ const t=NAV.find(n=>n[0]===name);$('#ttl').textContent=name==='edit'?'Edit Unlocker Page':t?t[1]:'Dashboard';
+ const vw0=$('#view');vw0.onclick=vw0.oninput=vw0.onchange=null;
+ $('#view').innerHTML=loader();
+ try{await fn(arg?decodeURIComponent(arg):undefined)}catch(e){console.error(e);if(tok===routeTok)$('#view').innerHTML=`<div class="err">${esc(fsErr(e))}</div>`}
+}
+async function loadCamps(force){
+ if(!D.camps||force){const [c,s]=await Promise.all([getDocs(collection(db,'campaigns')),getDocs(collection(db,'campaignStats'))]);D.camps=c.docs.map(d=>({id:d.id,...d.data()}));D.stats={};s.docs.forEach(d=>D.stats[d.id]=d.data())}
+ return D.camps;
+}
+async function loadAds(force){if(!D.ads||force){const q=await getDocs(collection(db,'advertisements'));D.ads=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.name||'').localeCompare(b.name||''))}return D.ads}
+async function loadAdminSettings(force){if(!D.settings||force)D.settings=await loadSettings();return D.settings}
+async function loadAnalytics(days,cid){
+ const from=new Date(Date.now()-(days-1)*864e5).toISOString().slice(0,10);
+ const q=cid?query(collection(db,'analytics'),where('campaignId','==',cid),where('date','>=',from),orderBy('date')):query(collection(db,'analytics'),where('date','>=',from),orderBy('date'));
+ return (await getDocs(q)).docs.map(d=>d.data());
+}
+function aggDays(docs,days){const m={};for(let i=days-1;i>=0;i--)m[new Date(Date.now()-i*864e5).toISOString().slice(0,10)]={views:0,uniq:0,clicks:0,done:0};docs.forEach(x=>{const r=m[x.date];if(r){r.views+=x.views||0;r.uniq+=x.uniqueVisitors||0;r.clicks+=x.outboundClicks||0;r.done+=x.completedSessions||0}});return m}
+
+/* ---- charts (dependency-free SVG/HTML) ---- */
+function svgChart(kind,labels,series){
+ const W=640,H=240,p={l:44,r:12,t:12,b:28},iw=W-p.l-p.r,ih=H-p.t-p.b;
+ const max=Math.max(4,Math.ceil(Math.max(1,...series.flatMap(s=>s.data))/4)*4);
+ const y=v=>p.t+ih-ih*v/max;let g='';
+ for(let k=0;k<=4;k++){const v=max*k/4;g+=`<line x1="${p.l}" x2="${W-p.r}" y1="${y(v)}" y2="${y(v)}" stroke="#243056" stroke-dasharray="3 4"/><text x="${p.l-6}" y="${y(v)+4}" text-anchor="end">${fmt(Math.round(v))}</text>`}
+ const step=Math.ceil(labels.length/7);const N=labels.length;
+ const xl=i=>kind==='bar'?p.l+(i+.5)*iw/N:p.l+(N<2?iw/2:i*iw/(N-1));
+ labels.forEach((l,i)=>{if(i%step===0||i===N-1)g+=`<text x="${xl(i)}" y="${H-8}" text-anchor="middle">${esc(l.slice(5))}</text>`});
+ series.forEach((s,si)=>{
+  if(kind==='bar'){const bw=iw/N*.7/series.length;s.data.forEach((v,i)=>{const x=p.l+(i+.5)*iw/N-bw*series.length/2+si*bw;g+=`<rect x="${x}" y="${y(v)}" width="${Math.max(bw-1,1)}" height="${Math.max(0,p.t+ih-y(v))}" rx="2" fill="${s.color}"><title>${esc(labels[i])}: ${v}</title></rect>`})}
+  else{const pts=s.data.map((v,i)=>`${xl(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');g+=`<polygon points="${xl(0)},${p.t+ih} ${pts} ${xl(N-1)},${p.t+ih}" fill="${s.color}" opacity=".12"/><polyline points="${pts}" fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linejoin="round"/>`+s.data.map((v,i)=>N<=31?`<circle cx="${xl(i)}" cy="${y(v)}" r="3" fill="${s.color}"><title>${esc(labels[i])}: ${v}</title></circle>`:'').join('')}
+ });
+ return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(series.map(s=>s.name).join(', '))} chart">${g}</svg><div class="legend">${series.map(s=>`<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join('')}</div>`;
+}
+function hbars(labels,series){
+ const max=Math.max(1,...series.flatMap(s=>s.data));
+ if(!labels.length||!series.some(s=>s.data.some(v=>v>0)))return '<div class="empty">No data yet.</div>';
+ return labels.map((l,i)=>series.map((s,si)=>`<div class="hb"><span class="hl" title="${esc(l)}">${si===0?esc(l):''}</span><div class="ht"><i style="width:${s.data[i]/max*100}%;background:${s.color}"></i></div><b>${fmt(s.data[i])}</b></div>`).join('')).join('')+(series.length>1?`<div class="legend">${series.map(s=>`<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join('')}</div>`:'');
+}
+const linkPerf=(c,st)=>{const ls=(c.links||[]);return hbars(ls.map((l,i)=>`${i+1}. ${l.title}`),[{name:'Button clicks',color:'#3b82f6',data:ls.map(l=>st?.linkClicks?.[l.id]||0)},{name:'Countdowns completed',color:'#22c55e',data:ls.map(l=>st?.linkCompletes?.[l.id]||0)}])};
+const sumStats=()=>{const t={views:0,uniq:0,clicks:0,done:0};Object.values(D.stats).forEach(s=>{t.views+=s.views||0;t.uniq+=s.uniqueVisitors||0;t.clicks+=s.outboundClicks||0;t.done+=s.completedSessions||0});return t};
+
+/* ---- dashboard ---- */
+async function viewDashboard(){
+ const camps=await loadCamps(true);const an=await loadAnalytics(30).catch(e=>{console.warn(e);return []});
+ const t=sumStats(),days=aggDays(an,30),labels=Object.keys(days),vals=Object.values(days);
+ const top=[...camps].sort((a,b)=>(D.stats[b.id]?.views||0)-(D.stats[a.id]?.views||0)).slice(0,8);
+ const cards=[['Total Unlocker Pages',camps.length],['Published Pages',camps.filter(c=>c.status==='published').length],['Total Page Views',t.views],['Total Unique Visitors',t.uniq],['Destination Button Clicks',t.clicks],['Completed Sessions',t.done]];
+ $('#view').innerHTML=`<div class="cards">${cards.map(([l,v])=>`<div class="stat"><span>${l}</span><b>${fmt(v)}</b></div>`).join('')}</div>
+ <div class="grid2"><div class="panel"><h3>Daily unique visitors (last 30 days)</h3>${svgChart('line',labels,[{name:'Unique visitors',color:'#3b82f6',data:vals.map(v=>v.uniq)}])}</div>
+ <div class="panel"><h3>Page views over time</h3>${svgChart('bar',labels,[{name:'Page views',color:'#8b5cf6',data:vals.map(v=>v.views)}])}</div></div>
+ <div class="grid2"><div class="panel"><h3>Most visited unlocker pages</h3>${hbars(top.map(c=>c.title),[{name:'Views',color:'#3b82f6',data:top.map(c=>D.stats[c.id]?.views||0)}])}</div>
+ <div class="panel"><h3>Destination link performance</h3>${camps.length?`<select id="lpSel" style="margin-bottom:10px">${camps.map(c=>`<option value="${esc(c.id)}">${esc(c.title)}</option>`).join('')}</select><div id="lpBox">${linkPerf(top[0]||camps[0],D.stats[(top[0]||camps[0]).id])}</div>`:'<div class="empty">Create a page to see link performance.</div>'}</div></div>
+ <p style="color:var(--mu);font-size:.8rem">Unique visitors are anonymous browser identifiers, counted per page (not verified humans). Totals across pages add each page’s unique count.</p>`;
+ const sel=$('#lpSel');if(sel){sel.value=(top[0]||camps[0]).id;sel.onchange=()=>{const c=camps.find(x=>x.id===sel.value);$('#lpBox').innerHTML=linkPerf(c,D.stats[c.id])}}
+}
+
+/* ---- pages list ---- */
+const PG={q:'',status:'all',sort:'new',page:1,per:10};
+async function viewPages(){
+ await loadCamps(true);
+ $('#view').innerHTML=`<div class="tools"><input type="search" id="q" placeholder="Search title or slug…" value="${esc(PG.q)}" aria-label="Search"><select id="st" aria-label="Status filter"><option value="all">All statuses</option><option value="published">Published</option><option value="draft">Draft</option></select><select id="so" aria-label="Sort"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="az">Title A–Z</option><option value="views">Most views</option><option value="uniq">Most unique visitors</option></select><a class="btn btn-p" href="#/new">${ic('plus')} Create Page</a></div><div id="tbl"></div>`;
+ $('#st').value=PG.status;$('#so').value=PG.sort;
+ const draw=()=>{
+  let L=D.camps.filter(c=>(PG.status==='all'||c.status===PG.status)&&(!PG.q||(c.title+' '+c.id).toLowerCase().includes(PG.q.toLowerCase())));
+  const S=id=>D.stats[id]||{},ts=c=>c.createdAt?.seconds||0;
+  L.sort({new:(a,b)=>ts(b)-ts(a),old:(a,b)=>ts(a)-ts(b),az:(a,b)=>a.title.localeCompare(b.title),views:(a,b)=>(S(b.id).views||0)-(S(a.id).views||0),uniq:(a,b)=>(S(b.id).uniqueVisitors||0)-(S(a.id).uniqueVisitors||0)}[PG.sort]);
+  const pages=Math.max(1,Math.ceil(L.length/PG.per));PG.page=Math.min(PG.page,pages);const rows=L.slice((PG.page-1)*PG.per,PG.page*PG.per);
+  $('#tbl').innerHTML=!rows.length?`<div class="panel empty">${D.camps.length?'No pages match your filters.':'No unlocker pages yet. <a href="#/new" style="color:#60a5fa">Create your first page</a>.'}</div>`:
+  `<div class="tw"><table><thead><tr><th>Title</th><th>Slug</th><th>Public URL</th><th>Links</th><th>Visits</th><th>Unique</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead><tbody>${rows.map(c=>`<tr><td><b>${esc(c.title)}</b></td><td class="mono">${esc(c.id)}</td><td><a class="mono" style="color:#60a5fa" target="_blank" rel="noopener" href="${esc(pubUrl(c.id))}">?page=${esc(c.id)}</a></td><td>${(c.links||[]).length}</td><td>${fmt(S(c.id).views)}</td><td>${fmt(S(c.id).uniqueVisitors)}</td><td><span class="pill ${c.status==='published'?'pub':'draft'}">${c.status==='published'?'Published':'Draft'}</span></td><td>${fdate(c.createdAt)}</td>
+  <td class="acts"><button class="btn btn-sm" data-a="edit" data-id="${esc(c.id)}" title="Edit">${ic('edit')}</button><button class="btn btn-sm" data-a="prev" data-id="${esc(c.id)}" title="Preview">${ic('eye')}</button><button class="btn btn-sm" data-a="copy" data-id="${esc(c.id)}" title="Copy URL">${ic('link')}</button><button class="btn btn-sm" data-a="dup" data-id="${esc(c.id)}" title="Duplicate">${ic('copy')}</button><button class="btn btn-sm" data-a="tog" data-id="${esc(c.id)}">${c.status==='published'?'Unpublish':'Publish'}</button><button class="btn btn-sm btn-d" data-a="del" data-id="${esc(c.id)}" title="Delete">${ic('trash')}</button></td></tr>`).join('')}</tbody></table></div>
+  <div class="pager"><span>${L.length} page${L.length===1?'':'s'}</span><button class="btn btn-sm" id="pp" ${PG.page<=1?'disabled':''}>Prev</button><span>${PG.page} / ${pages}</span><button class="btn btn-sm" id="pn" ${PG.page>=pages?'disabled':''}>Next</button></div>`;
+  const pp=$('#pp');if(pp){pp.onclick=()=>{PG.page--;draw()};$('#pn').onclick=()=>{PG.page++;draw()}}
+ };
+ $('#q').oninput=e=>{PG.q=e.target.value;PG.page=1;draw()};$('#st').onchange=e=>{PG.status=e.target.value;PG.page=1;draw()};$('#so').onchange=e=>{PG.sort=e.target.value;draw()};
+ $('#tbl').onclick=async e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;const id=b.dataset.id,c=D.camps.find(x=>x.id===id);
+  try{
+   if(b.dataset.a==='edit')location.hash='#/edit/'+encodeURIComponent(id);
+   if(b.dataset.a==='prev')window.open(pubUrl(id),'_blank','noopener');
+   if(b.dataset.a==='copy'){await copyText(pubUrl(id));toast('Public URL copied','ok')}
+   if(b.dataset.a==='dup'){await duplicateCamp(c);toast('Page duplicated (saved as draft)','ok');await loadCamps(true);draw()}
+   if(b.dataset.a==='tog'){const ns=c.status==='published'?'draft':'published';await updateDoc(doc(db,'campaigns',id),{status:ns,updatedAt:serverTimestamp()});c.status=ns;toast(ns==='published'?'Page published':'Page unpublished','ok');draw()}
+   if(b.dataset.a==='del'&&await confirmBox(`Delete “${c.title}” and all of its statistics? This cannot be undone.`)){await deleteCamp(id);D.camps=D.camps.filter(x=>x.id!==id);toast('Page deleted','ok');draw()}
+  }catch(er){console.error(er);toast(fsErr(er),'err')}
+ };
+ draw();
+}
+async function copyText(t){try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove()}}
+async function duplicateCamp(c){
+ let base=c.id.slice(0,50)+'-copy',slug=base,i=2;while(D.camps.some(x=>x.id===slug)||(await getDoc(doc(db,'campaigns',slug))).exists())slug=`${base}-${i++}`;
+ const {id,createdAt,updatedAt,...rest}=c;const d=clone(rest);d.title=c.title+' (Copy)';d.slug=slug;d.status='draft';d.links=(d.links||[]).map(l=>({...l,id:'l'+rid(8)}));d.createdAt=serverTimestamp();d.updatedAt=serverTimestamp();
+ await setDoc(doc(db,'campaigns',slug),d);
+}
+async function deleteCamp(id){try{await callFn('deleteCampaign',{campaignId:id})}catch(e){console.warn('function unavailable, deleting directly',e);await deleteDoc(doc(db,'campaigns',id));await deleteDoc(doc(db,'campaignStats',id)).catch(()=>{})}}
+
+/* ---- design editor component ---- */
+const sel=(p,l,opts)=>[p,l,'select',opts];
+const DESIGN_FIELDS=[
+ ['Colors',[['colors.primary','Primary','color'],['colors.secondary','Secondary','color'],['colors.button','Button','color'],['colors.buttonText','Button text','color'],['colors.heading','Heading','color'],['colors.text','Body text','color'],['colors.border','Border','color'],['colors.card','Card','color']]],
+ ['Page background',[sel('bg.type','Type',['solid','gradient','image']),['bg.color','Color 1','color'],['bg.color2','Color 2 (gradient)','color'],['bg.angle','Gradient angle','range',0,360],['bg.image','Background image URL (https)','text']]],
+ ['Layout',[['layout.maxWidth','Max content width (px)','range',480,1100],['layout.buttonWidth','Button width (%)','range',40,100],sel('layout.align','Button alignment',['left','center','right']),['layout.spacing','Vertical spacing (px)','range',8,48],['layout.radius','Border radius (px)','range',0,32],sel('layout.card','Card design',['elevated','flat','glass','outline']),sel('layout.headerPos','Header position',['left','center','right']),sel('layout.footerPos','Footer position',['left','center','right'])]],
+ ['Typography',[sel('typography.font','Font family',FONTS),['typography.headingSize','Heading size (px)','range',22,60],['typography.descSize','Description size (px)','range',13,24],['typography.btnSize','Button text size (px)','range',13,24],sel('typography.weight','Font weight',['400','500','600','700','800'])]]
+];
+function mountDesignEditor(box,design,onChange){
+ const fld=([p,l,t,a,b])=>{const v=getPath(design,p);
+  if(t==='select')return `<label class="fld"><span class="l">${l}</span><select data-d="${p}">${a.map(o=>`<option ${String(o)===String(v)?'selected':''}>${esc(o)}</option>`).join('')}</select></label>`;
+  if(t==='range')return `<label class="fld"><span class="l">${l}: <span class="ov">${v}</span></span><input type="range" data-d="${p}" min="${a}" max="${b}" value="${v}"></label>`;
+  return `<label class="fld"><span class="l">${l}</span><input type="${t==='color'?'color':'text'}" data-d="${p}" value="${esc(v||'')}"></label>`};
+ const draw=()=>{box.innerHTML=`<div class="presets">${Object.keys(PRESETS).map(n=>`<button type="button" class="chip" data-preset="${n}">${n}</button>`).join('')}</div>`+DESIGN_FIELDS.map(([t,fs])=>`<fieldset class="fs"><legend>${t}</legend><div class="g2">${fs.map(fld).join('')}</div></fieldset>`).join('')};
+ box.oninput=box.onchange=e=>{const p=e.target.dataset.d;if(!p)return;let v=e.target.value;if(e.target.type==='range'){v=+v;e.target.closest('label').querySelector('.ov').textContent=v}else if(p==='typography.weight')v=+v;else if(p==='layout.maxWidth')v=+v;setPath(design,p,v);onChange()};
+ box.onclick=e=>{const b=e.target.closest('[data-preset]');if(b){deepMerge(design,clone(PRESETS[b.dataset.preset]));draw();onChange()}};
+ draw();
+}
+const SAMPLE={id:'sample',title:'Sample Unlocker Page',description:'A short description tells visitors what they will unlock.',defaultDuration:10,links:[{id:'a',title:'First destination',url:'https://example.com',description:'The first link.',enabled:true},{id:'b',title:'Second destination',url:'https://example.com',description:'Unlocks after the first countdown.',enabled:true},{id:'c',title:'Third destination',url:'https://example.com',enabled:true}],completion:{message:'You have unlocked every link.'}};
+const debounce=(f,ms=150)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>f(...a),ms)}};
+
+/* ---- editor ---- */
+let E=null;
+const newLink=()=>({id:'l'+rid(8),title:'',url:'',buttonLabel:'',description:'',duration:null,enabled:true});
+async function viewEditor(id){
+ const s=await loadAdminSettings(true);await Promise.all([loadAds(true),loadCamps()]);
+ let c;
+ if(id){const sn=await getDoc(doc(db,'campaigns',id));if(!sn.exists()){$('#view').innerHTML='<div class="err">That page no longer exists.</div>';return}c={id:sn.id,slug:sn.id,...sn.data()};c.links=c.links||[];c.completion=c.completion||{};c.adSettings=c.adSettings||{enabled:true,excluded:[]};c.design=deepMerge(deepMerge(clone(s.design||DEFAULT_DESIGN),{}),c.design||{})}
+ else c={id:'',slug:'',title:'',description:'',status:'draft',logo:'',headerText:'',footerText:'',defaultDuration:null,links:[newLink()],completion:{message:'You have unlocked every link. Thank you for your patience!',buttonLabel:'',buttonUrl:''},design:{override:false,...clone(s.design||DEFAULT_DESIGN)},adSettings:{enabled:true,excluded:[]}};
+ E={c,isNew:!id,tab:'basic',slugTouched:false,s};
+ $('#view').innerHTML=`<div class="ed-head"><a class="btn" href="#/pages">← Back</a><h2>${E.isNew?'Create unlocker page':esc(c.title)}</h2><div class="sp"></div>${E.isNew?'':`<a class="btn" target="_blank" rel="noopener" href="${esc(pubUrl(c.id))}">${ic('eye')} Preview</a><button class="btn" id="cpu">${ic('link')} Copy URL</button>`}<button class="btn btn-p" id="save">Save page</button></div>
+ <div class="ed-grid"><div class="panel"><div class="tabs" role="tablist">${[['basic','Basic'],['links','Links'],['design','Design'],['ads','Ads']].map(([k,l])=>`<button type="button" role="tab" data-tab="${k}">${l}</button>`).join('')}</div><div id="tb"></div></div>
+ <div class="panel pvp"><div class="pvbar"><b>Live preview</b><div><button class="chip on" data-w="d">Desktop</button> <button class="chip" data-w="m">Mobile</button></div></div><div class="pvbox" id="pvbox"><div id="pvhost"></div></div></div></div>`;
+ $$('[data-tab]').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+ $$('[data-w]').forEach(b=>b.onclick=()=>{$$('[data-w]').forEach(x=>x.classList.toggle('on',x===b));$('#pvbox').classList.toggle('m',b.dataset.w==='m')});
+ $('#save').onclick=saveCamp;const cp=$('#cpu');if(cp)cp.onclick=async()=>{await copyText(pubUrl(c.id));toast('Public URL copied','ok')};
+ setTab('basic');
+}
+const pv=debounce(()=>{
+ const host=$('#pvhost');if(!host||!E)return;curPV?.destroy();const c=E.c;c.links.forEach((l,i)=>l.order=i+1);
+ const ads=D.ads.filter(a=>a.enabled!==false&&!(c.adSettings.excluded||[]).includes(a.id)&&(a.pageScope!=='selected'||(a.pages||[]).includes(c.id)));
+ const live={...c,id:c.id||c.slug||'preview',adSettings:c.adSettings};
+ curPV=mountUnlocker(host,{c:live,s:E.s,design:resolveDesign(E.s,c),ads:c.adSettings.enabled===false?[]:ads,preview:true});
+});
+const fi=(p,type='text',x='')=>`<input type="${type}" data-b="${p}" value="${esc(getPath(E.c,p)??'')}" ${x}>`;
+function setTab(t){
+ E.tab=t;$$('[data-tab]').forEach(b=>{b.classList.toggle('on',b.dataset.tab===t);b.setAttribute('aria-selected',b.dataset.tab===t)});
+ const c=E.c,tb=$('#tb');
+ if(t==='basic'){tb.innerHTML=`<label class="fld"><span class="l">Page title *</span>${fi('title','text','maxlength="120"')}</label>
+ <label class="fld"><span class="l">Page slug * (unique URL)</span><input type="text" data-b="slug" id="slug" value="${esc(c.slug)}" maxlength="60" ${E.isNew?'':'disabled'}><small>${E.isNew?'Lowercase letters, numbers and hyphens. Cannot be changed after creation.':'The slug is permanent. Duplicate the page to use a new one.'} URL: <span class="mono">${esc(pubUrl(c.slug||'your-slug'))}</span></small></label>
+ <label class="fld"><span class="l">Description</span><textarea data-b="description" maxlength="600">${esc(c.description)}</textarea></label>
+ <div class="g2"><label class="fld"><span class="l">Header text (brand name)</span>${fi('headerText','text','placeholder="'+esc(E.s.siteName)+'"')}</label>
+ <label class="fld"><span class="l">Default countdown (seconds)</span>${fi('defaultDuration','number','min="1" max="3600" placeholder="'+E.s.defaultDuration+' (global)"')}</label></div>
+ <label class="fld"><span class="l">Footer text</span>${fi('footerText','text','maxlength="200"')}</label>
+ <div class="fld"><span class="l">Logo</span><div class="row"><img class="logo-pv ${safeImg(c.logo)?'':'hide'}" id="lgp" alt="" src="${safeImg(c.logo)?esc(c.logo):''}"><input type="text" data-b="logo" id="logo" style="flex:1" placeholder="https://… or upload" value="${/^data:/.test(c.logo||'')?'':esc(c.logo||'')}"><input type="file" id="lgf" accept="image/*"></div><small>Uploaded logos are resized to 256px and stored in Firestore. Leave empty to use the global logo.</small></div>
+ <fieldset class="fs"><legend>Completion</legend><label class="fld"><span class="l">Success message</span>${fi('completion.message','text','maxlength="300"')}</label><div class="g2"><label class="fld"><span class="l">Final button label (optional)</span>${fi('completion.buttonLabel')}</label><label class="fld"><span class="l">Final button URL (optional)</span>${fi('completion.buttonUrl','url','placeholder="https://"')}</label></div></fieldset>
+ <label class="fld"><span class="l">Status</span><select data-b="status"><option value="draft" ${c.status==='draft'?'selected':''}>Draft (hidden)</option><option value="published" ${c.status==='published'?'selected':''}>Published</option></select></label>`;
+  $('#lgf').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{c.logo=await fileToLogo(f);$('#logo').value='';$('#lgp').src=c.logo;$('#lgp').classList.remove('hide');pv()}catch(er){toast(er.message,'err')}};
+ }
+ if(t==='links'){tb.innerHTML=`<div class="note">Links unlock in the order shown. Drag the handle (or use the arrows) to reorder. Only http(s) URLs are allowed. Leave a countdown empty to use the page default.</div><div id="ll"></div><button type="button" class="btn btn-p" id="addl">${ic('plus')} Add link</button>`;renderLinks();$('#addl').onclick=()=>{c.links.push(newLink());renderLinks();pv()}}
+ if(t==='design'){tb.innerHTML=`<label class="sw" style="margin-bottom:12px;font-size:.9rem"><input type="checkbox" data-b="design.override" ${c.design.override?'checked':''}> Use a custom design for this page (otherwise the global template is used)</label><div id="de" ${c.design.override?'':'class="hide"'}></div><div class="note ${c.design.override?'hide':''}" id="dn">This page uses the global design. Edit it in <a href="#/design" style="color:#93c5fd">Design Customization</a>.</div>`;
+  mountDesignEditor($('#de'),c.design,pv);$('[data-b="design.override"]').addEventListener('change',e=>{$('#de').classList.toggle('hide',!e.target.checked);$('#dn').classList.toggle('hide',e.target.checked)})}
+ if(t==='ads'){const app2=D.ads.filter(a=>a.pageScope!=='selected'||(a.pages||[]).includes(c.id));
+  tb.innerHTML=`<label class="sw" style="margin-bottom:12px;font-size:.9rem"><input type="checkbox" data-b="adSettings.enabled" ${c.adSettings.enabled!==false?'checked':''}> Show advertisements on this page</label>
+  <p style="color:var(--mu);font-size:.85rem">Ad placements are created in the <a href="#/ads" style="color:#93c5fd">Advertisement Manager</a>. Global placements appear on every published page; selected-page placements appear only where chosen. Untick a placement to exclude it from this page.</p>
+  ${app2.length?app2.map(a=>`<label class="adchk"><input type="checkbox" data-ex="${esc(a.id)}" ${(c.adSettings.excluded||[]).includes(a.id)?'':'checked'}><span><b>${esc(a.name)}</b> <span class="pill ${a.enabled!==false?'on':'off'}">${a.enabled!==false?'Active':'Disabled'}</span><br><small style="color:var(--mu)">${esc(a.network||'')} · ${esc(POS.find(p=>p[0]===a.position)?.[1]||a.position)} · ${a.pageScope==='selected'?'selected pages':'global'}</small></span></label>`).join(''):'<div class="empty">No ad placements apply to this page yet.</div>'}`;
+  $$('[data-ex]',tb).forEach(x=>x.onchange=()=>{const ex=new Set(c.adSettings.excluded||[]);x.checked?ex.delete(x.dataset.ex):ex.add(x.dataset.ex);c.adSettings.excluded=[...ex];pv()})}
+ const tbEl=$('#tb');tbEl.oninput=tbEl.onchange=onEditInput;
+ pv();
+}
+function onEditInput(e){
+ const t=e.target,p=t.dataset.b;if(!p)return;
+ let v=t.type==='checkbox'?t.checked:t.type==='number'?(t.value===''?null:+t.value):t.value;
+ if(p==='slug'){v=v.toLowerCase();E.slugTouched=true;$('#slug').value=v}
+ setPath(E.c,p,v);
+ if(p==='title'&&E.isNew&&!E.slugTouched){E.c.slug=slugify(v);const s=$('#slug');if(s)s.value=E.c.slug}
+ if(p==='logo'){const g=$('#lgp');if(g){g.src=v;g.classList.toggle('hide',!safeImg(v))}}
+ if(/\.url$/.test(p)||/\.buttonUrl$/.test(p))t.classList.toggle('bad',!!v&&!validUrl(v));
+ const m=p.match(/^links\.(\d+)\./);if(m){const r=t.closest('.lrow');if(r)lrPreview(r,E.c.links[+m[1]],+m[1])}
+ pv();
+}
+function fileToLogo(file,max=256){return new Promise((res,rej)=>{if(!file.type.startsWith('image/'))return rej(new Error('Please choose an image file.'));const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const r=Math.min(1,max/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(img.width*r));cv.height=Math.max(1,Math.round(img.height*r));cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(u);res(cv.toDataURL('image/png'))};img.onerror=()=>rej(new Error('That image could not be read.'));img.src=u})}
+const lrPreview=(row,l,i)=>{$('.lpv',row).innerHTML=`<span class="lk-btn" style="--btn:#2563eb;--btnText:#fff;--secondary:#8b5cf6;--radius:14px;--btnw:100%;--bsz:14px;--fw:600;min-height:42px;cursor:default"><span class="bn">${i+1}</span>${esc(l.buttonLabel||'Visit Link '+(i+1))} ${ic('ext')}</span>`};
+function renderLinks(){
+ const c=E.c,box=$('#ll');if(!box)return;
+ box.innerHTML=c.links.map((l,i)=>`<div class="lrow" data-i="${i}"><div class="lh"><span class="grip" title="Drag to reorder" aria-label="Drag handle">${ic('drag')}</span><span class="lnum">${i+1}</span><input type="text" data-b="links.${i}.title" value="${esc(l.title)}" placeholder="Link title" maxlength="120" aria-label="Link title"><label class="sw"><input type="checkbox" data-b="links.${i}.enabled" ${l.enabled!==false?'checked':''}> Enabled</label>
+ <button type="button" class="btn btn-sm" data-la="up" ${i===0?'disabled':''} aria-label="Move up">${ic('up')}</button><button type="button" class="btn btn-sm" data-la="down" ${i===c.links.length-1?'disabled':''} aria-label="Move down">${ic('down')}</button><button type="button" class="btn btn-sm" data-la="dup" aria-label="Duplicate">${ic('copy')}</button><button type="button" class="btn btn-sm btn-d" data-la="del" aria-label="Delete">${ic('trash')}</button></div>
+ <div class="g2"><label class="fld"><span class="l">Destination URL (http/https)</span><input type="url" data-b="links.${i}.url" class="${l.url&&!validUrl(l.url)?'bad':''}" value="${esc(l.url)}" placeholder="https://example.com"></label><label class="fld"><span class="l">Button label</span><input type="text" data-b="links.${i}.buttonLabel" value="${esc(l.buttonLabel||'')}" placeholder="Visit Link ${i+1}" maxlength="60"></label><label class="fld"><span class="l">Countdown (seconds)</span><input type="number" min="1" max="3600" data-b="links.${i}.duration" value="${l.duration??''}" placeholder="page default"></label></div>
+ <label class="fld"><span class="l">Short description</span><input type="text" data-b="links.${i}.description" value="${esc(l.description||'')}" maxlength="200"></label><div class="lpv"></div></div>`).join('')||'<div class="empty">No links yet.</div>';
+ $$('.lrow',box).forEach((r,i)=>lrPreview(r,c.links[i],i));
+ box.onclick=e=>{const b=e.target.closest('[data-la]');if(!b)return;const i=+b.closest('.lrow').dataset.i,a=b.dataset.la,L=c.links;
+  if(a==='up'&&i>0)[L[i-1],L[i]]=[L[i],L[i-1]];if(a==='down'&&i<L.length-1)[L[i+1],L[i]]=[L[i],L[i+1]];
+  if(a==='dup')L.splice(i+1,0,{...clone(L[i]),id:'l'+rid(8),title:L[i].title+' (copy)'});
+  if(a==='del'){if(L.length===1&&!L[0].url&&!L[0].title)return;L.splice(i,1)}
+  renderLinks();pv()};
+ let from=null;
+ box.onmousedown=e=>{const g=e.target.closest('.grip');if(g)g.closest('.lrow').draggable=true};
+ box.ondragstart=e=>{const r=e.target.closest('.lrow');if(!r)return;from=+r.dataset.i;r.classList.add('drag');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',String(from))}catch{}};
+ box.ondragover=e=>{const r=e.target.closest('.lrow');if(from===null||!r)return;e.preventDefault();$$('.over',box).forEach(x=>x.classList.remove('over'));r.classList.add('over')};
+ box.ondrop=e=>{const r=e.target.closest('.lrow');if(from===null||!r)return;e.preventDefault();const to=+r.dataset.i;if(to!==from){const [m]=c.links.splice(from,1);c.links.splice(to,0,m)}from=null;renderLinks();pv()};
+ box.ondragend=()=>{from=null;$$('.lrow',box).forEach(x=>{x.classList.remove('drag','over');x.draggable=false})};
+}
+async function saveCamp(){
+ const c=E.c,errs=[];let tab='basic';
+ const slug=(c.slug||'').trim();
+ if(!c.title.trim())errs.push('Page title is required.');
+ if(E.isNew&&!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))errs.push('Slug must use lowercase letters, numbers and single hyphens.');
+ if(E.isNew&&slug.length<3)errs.push('Slug must be at least 3 characters.');
+ if(c.completion?.buttonUrl&&!validUrl(c.completion.buttonUrl))errs.push('Final button URL must be a valid http(s) URL.');
+ if(c.defaultDuration!=null&&(c.defaultDuration<1||c.defaultDuration>3600))errs.push('Default countdown must be 1–3600 seconds.');
+ if(!errs.length){c.links.forEach((l,i)=>{if(!l.title.trim()){errs.push(`Link ${i+1}: title is required.`);tab='links'}if(!validUrl(l.url)){errs.push(`Link ${i+1}: enter a valid http(s) URL.`);tab='links'}if(l.duration!=null&&l.duration!==''&&(l.duration<1||l.duration>3600)){errs.push(`Link ${i+1}: countdown must be 1–3600 seconds.`);tab='links'}})}
+ if(!errs.length&&c.status==='published'&&!c.links.some(l=>l.enabled!==false))errs.push('A published page needs at least one enabled link.');
+ if(errs.length){toast(errs[0],'err');if(E.tab!==tab)setTab(tab);return}
+ const b=$('#save');b.disabled=true;b.textContent='Saving…';
+ try{
+  const data={slug:E.isNew?slug:c.id,title:c.title.trim(),description:c.description||'',status:c.status,logo:c.logo||'',headerText:c.headerText||'',footerText:c.footerText||'',defaultDuration:c.defaultDuration||null,
+   links:c.links.map((l,i)=>({id:l.id,title:l.title.trim(),url:l.url.trim(),buttonLabel:l.buttonLabel||'',description:l.description||'',duration:l.duration?Math.round(+l.duration):null,enabled:l.enabled!==false,order:i+1})),
+   completion:{message:c.completion?.message||'',buttonLabel:c.completion?.buttonLabel||'',buttonUrl:c.completion?.buttonUrl||''},design:clone(c.design),adSettings:{enabled:c.adSettings.enabled!==false,excluded:c.adSettings.excluded||[]},updatedAt:serverTimestamp()};
+  const ref=doc(db,'campaigns',data.slug);
+  if(E.isNew){if((await getDoc(ref)).exists())throw {custom:'That slug is already in use. Choose another.'};data.createdAt=serverTimestamp()}
+  await setDoc(ref,data,{merge:true});D.camps=null;toast('Page saved','ok');
+  if(E.isNew)location.hash='#/edit/'+encodeURIComponent(data.slug);
+ }catch(e){console.error(e);toast(e.custom||fsErr(e),'err')}
+ finally{b.disabled=false;b.textContent='Save page'}
+}
+
+/* ---- ads manager ---- */
+const TYPES=['Display banner','Native banner','Responsive banner','Social bar','Custom HTML/JS'];
+async function viewAds(){
+ const [ads,camps]=await Promise.all([loadAds(true),loadCamps()]);
+ $('#view').innerHTML=`<div class="warn"><b>Advertising policy reminder:</b> ads run only on public unlocker pages (never in this admin). Place ads clearly labelled and separate from destination buttons. Do not use hidden redirects, auto-clicks, fake buttons or layouts that cause accidental clicks – networks such as Adsterra can ban accounts for this. Only paste code from networks you trust.</div>
+ <div class="tools"><div class="sp"></div><button class="btn btn-p" id="addAd">${ic('plus')} Add placement</button></div>
+ ${ads.length?`<div class="tw"><table><thead><tr><th>Name</th><th>Network</th><th>Type</th><th>Position</th><th>Scope</th><th>Render</th><th>Status</th><th>Actions</th></tr></thead><tbody>${ads.map(a=>`<tr><td><b>${esc(a.name)}</b></td><td>${esc(a.network||'—')}</td><td>${esc(a.type||'—')}</td><td>${esc(POS.find(p=>p[0]===a.position)?.[1]||a.position)}</td><td>${a.pageScope==='selected'?`${(a.pages||[]).length} page(s)`:'All pages'}</td><td>${a.render==='inline'?'Inline':'Isolated frame'}</td><td><span class="pill ${a.enabled?'on':'off'}">${a.enabled?'Active':'Disabled'}</span></td><td class="acts"><button class="btn btn-sm" data-a="edit" data-id="${a.id}">${ic('edit')} Edit</button><button class="btn btn-sm" data-a="tog" data-id="${a.id}">${a.enabled?'Deactivate':'Activate'}</button><button class="btn btn-sm btn-d" data-a="del" data-id="${a.id}">${ic('trash')}</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="panel empty">No ad placements yet. Click “Add placement” and paste your Adsterra (or other) code.</div>'}`;
+ const edit=a=>{
+  const x=a?clone(a):{name:'',network:'Adsterra',type:TYPES[0],snippet:'',position:'below-description',enabled:true,pageScope:'all',pages:[],render:'iframe'};
+  const m=modal(`<h3>${a?'Edit':'Add'} advertisement placement</h3><form id="af" novalidate><div id="aerr"></div>
+  <div class="g2"><label class="fld"><span class="l">Name *</span><input type="text" id="an" value="${esc(x.name)}" maxlength="80"></label><label class="fld"><span class="l">Ad network</span><input type="text" id="ane" value="${esc(x.network)}" maxlength="60"></label>
+  <label class="fld"><span class="l">Ad type</span><select id="at">${TYPES.map(t=>`<option ${t===x.type?'selected':''}>${t}</option>`).join('')}</select></label>
+  <label class="fld"><span class="l">Placement position *</span><select id="ap">${POS.map(([k,l])=>`<option value="${k}" ${k===x.position?'selected':''}>${l}</option>`).join('')}</select></label></div>
+  <label class="fld"><span class="l">Ad code (HTML / JavaScript snippet) *</span><textarea class="code" id="as" spellcheck="false" placeholder="Paste the code from Adsterra or another network here">${esc(x.snippet)}</textarea></label>
+  <div class="g2"><label class="fld"><span class="l">Render mode</span><select id="ar"><option value="iframe" ${x.render!=='inline'?'selected':''}>Isolated frame (recommended – safest, supports multiple banners)</option><option value="inline" ${x.render==='inline'?'selected':''}>Inline (for social bars / scripts needing the page)</option></select></label>
+  <label class="fld"><span class="l">Scope</span><select id="asc"><option value="all" ${x.pageScope!=='selected'?'selected':''}>Global – every published page</option><option value="selected" ${x.pageScope==='selected'?'selected':''}>Selected pages only</option></select></label></div>
+  <div id="apg" class="${x.pageScope==='selected'?'':'hide'}"><span class="l" style="font-size:.85rem;color:#c4d0f3;font-weight:600">Pages</span>${camps.length?camps.map(c=>`<label class="sw" style="margin:6px 0"><input type="checkbox" value="${esc(c.id)}" ${(x.pages||[]).includes(c.id)?'checked':''}> ${esc(c.title)} <span class="mono">(${esc(c.id)})</span></label>`).join(''):'<p>No pages yet.</p>'}</div>
+  <label class="sw" style="margin-top:10px"><input type="checkbox" id="aen" ${x.enabled?'checked':''}> Active</label>
+  <div class="mdl-f"><button type="button" class="btn" data-x="c">Cancel</button><button class="btn btn-p" id="asv">Save placement</button></div></form>`,true);
+  $('#asc',m.el).onchange=e=>$('#apg',m.el).classList.toggle('hide',e.target.value!=='selected');
+  $('[data-x=c]',m.el).onclick=m.close;
+  $('#af',m.el).onsubmit=async e=>{e.preventDefault();const v=id=>$('#'+id,m.el).value;
+   const name=v('an').trim(),sn=v('as').trim(),pages=$$('#apg input:checked',m.el).map(i=>i.value),scope=v('asc');
+   const er=!name?'Name is required.':!sn?'Paste the ad code.':scope==='selected'&&!pages.length?'Choose at least one page, or switch scope to Global.':'';
+   if(er)return $('#aerr',m.el).innerHTML=`<div class="err">${er}</div>`;
+   const data={name,network:v('ane').trim(),type:v('at'),snippet:sn,position:v('ap'),render:v('ar'),pageScope:scope,pages:scope==='selected'?pages:[],enabled:$('#aen',m.el).checked,updatedAt:serverTimestamp()};
+   if(!a)data.createdAt=serverTimestamp();$('#asv',m.el).disabled=true;
+   try{await setDoc(a?doc(db,'advertisements',a.id):doc(collection(db,'advertisements')),data,{merge:true});m.close();toast('Placement saved','ok');viewAds()}catch(er2){console.error(er2);$('#aerr',m.el).innerHTML=`<div class="err">${esc(fsErr(er2))}</div>`;$('#asv',m.el).disabled=false}};
+ };
+ $('#addAd').onclick=()=>edit(null);
+ $('#view').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=ads.find(x=>x.id===b.dataset.id);if(!a)return;
+  try{if(b.dataset.a==='edit')edit(a);
+   if(b.dataset.a==='tog'){await updateDoc(doc(db,'advertisements',a.id),{enabled:!a.enabled,updatedAt:serverTimestamp()});toast(a.enabled?'Deactivated':'Activated','ok');viewAds()}
+   if(b.dataset.a==='del'&&await confirmBox(`Delete the placement “${a.name}”?`)){await deleteDoc(doc(db,'advertisements',a.id));toast('Placement deleted','ok');viewAds()}
+  }catch(er){toast(fsErr(er),'err')}};
+}
+
+/* ---- analytics ---- */
+async function viewAnalytics(){
+ const camps=await loadCamps(true);
+ $('#view').innerHTML=`<div class="tools"><select id="ap" aria-label="Page"><option value="">All pages</option>${camps.map(c=>`<option value="${esc(c.id)}">${esc(c.title)}</option>`).join('')}</select><select id="ar" aria-label="Range"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select><button class="btn" id="arf">Refresh</button></div><div id="ab">${loader()}</div>`;
+ const run=async()=>{
+  const cid=$('#ap').value,days=+$('#ar').value;$('#ab').innerHTML=loader();
+  try{
+   const an=await loadAnalytics(days,cid||null),ag=aggDays(an,days),labels=Object.keys(ag),v=Object.values(ag);
+   const T={views:0,uniq:0,clicks:0,done:0};v.forEach(r=>{T.views+=r.views;T.uniq+=r.uniq;T.clicks+=r.clicks;T.done+=r.done});
+   const rate=T.uniq?Math.round(T.done/T.uniq*100):0;
+   let extra='';
+   if(cid){const c=camps.find(x=>x.id===cid),agg={linkClicks:{},linkCompletes:{}};an.forEach(d=>{for(const k in d.linkClicks||{})agg.linkClicks[k]=(agg.linkClicks[k]||0)+d.linkClicks[k];for(const k in d.linkCompletes||{})agg.linkCompletes[k]=(agg.linkCompletes[k]||0)+d.linkCompletes[k]});extra=`<div class="panel"><h3>Link performance – ${esc(c.title)}</h3>${linkPerf(c,agg)}</div>`}
+   else{const by={};an.forEach(d=>{const r=by[d.campaignId]||(by[d.campaignId]={views:0,uniq:0,clicks:0,done:0});r.views+=d.views||0;r.uniq+=d.uniqueVisitors||0;r.clicks+=d.outboundClicks||0;r.done+=d.completedSessions||0});
+    const rows=Object.entries(by).sort((a,b)=>b[1].views-a[1].views);extra=`<div class="panel"><h3>Page performance</h3>${rows.length?`<div class="tw"><table><thead><tr><th>Page</th><th>Views</th><th>Unique</th><th>Clicks</th><th>Completed</th><th>Completion rate</th></tr></thead><tbody>${rows.map(([id,r])=>`<tr><td>${esc(camps.find(c=>c.id===id)?.title||id)}</td><td>${fmt(r.views)}</td><td>${fmt(r.uniq)}</td><td>${fmt(r.clicks)}</td><td>${fmt(r.done)}</td><td>${r.uniq?Math.round(r.done/r.uniq*100):0}%</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No tracked events in this period yet.</div>'}</div>`}
+   $('#ab').innerHTML=`<div class="cards">${[['Page views',T.views],['Unique visitors',T.uniq],['Button clicks',T.clicks],['Completed sessions',T.done],['Completion rate',rate+'%']].map(([l,x])=>`<div class="stat"><span>${l}</span><b>${typeof x==='number'?fmt(x):x}</b></div>`).join('')}</div>
+   <div class="grid2"><div class="panel"><h3>Views &amp; unique visitors</h3>${svgChart('line',labels,[{name:'Page views',color:'#8b5cf6',data:v.map(r=>r.views)},{name:'Unique visitors',color:'#3b82f6',data:v.map(r=>r.uniq)}])}</div><div class="panel"><h3>Clicks &amp; completed sessions</h3>${svgChart('bar',labels,[{name:'Button clicks',color:'#f59e0b',data:v.map(r=>r.clicks)},{name:'Completed sessions',color:'#22c55e',data:v.map(r=>r.done)}])}</div></div>${extra}
+   <p style="color:var(--mu);font-size:.8rem">Unique visitors are anonymous browser identifiers (not verified humans). A range total is the sum of daily uniques, so a visitor returning on two days counts twice. Events are recorded by a Cloud Function, with rate limiting to reduce abuse.</p>`;
+  }catch(e){console.error(e);$('#ab').innerHTML=`<div class="err">${esc(fsErr(e))}</div>`}
+ };
+ $('#arf').onclick=run;$('#ap').onchange=run;$('#ar').onchange=run;run();
+}
+
+/* ---- global design ---- */
+async function viewDesign(){
+ const s=await loadAdminSettings(true);const G=deepMerge(clone(DEFAULT_DESIGN),clone(s.design||{}));
+ $('#view').innerHTML=`<div class="ed-head"><div class="note" style="margin:0;flex:1">This is the global template used by every page unless a page has its own design override.</div><button class="btn btn-p" id="sd">Save global design</button></div><div class="ed-grid"><div class="panel"><div id="de"></div></div><div class="panel pvp"><div class="pvbar"><b>Live preview</b><div><button class="chip on" data-w="d">Desktop</button> <button class="chip" data-w="m">Mobile</button></div></div><div class="pvbox" id="pvbox"><div id="pvhost"></div></div></div></div>`;
+ const draw=debounce(()=>{curPV?.destroy();curPV=mountUnlocker($('#pvhost'),{c:SAMPLE,s:{...s,design:G},design:resolveDesign({design:G},SAMPLE),ads:[],preview:true})});
+ mountDesignEditor($('#de'),G,draw);draw();
+ $$('[data-w]').forEach(b=>b.onclick=()=>{$$('[data-w]').forEach(x=>x.classList.toggle('on',x===b));$('#pvbox').classList.toggle('m',b.dataset.w==='m')});
+ $('#sd').onclick=async()=>{const b=$('#sd');b.disabled=true;try{await setDoc(doc(db,'settings','global'),{design:G,updatedAt:serverTimestamp()},{merge:true});D.settings=null;toast('Global design saved','ok')}catch(e){toast(fsErr(e),'err')}b.disabled=false};
+}
+
+/* ---- general settings ---- */
+async function viewSettings(){
+ const s=clone(await loadAdminSettings(true));
+ const f=(p,l,t='text',x='',h='')=>`<label class="fld"><span class="l">${l}</span><input type="${t}" data-b="${p}" value="${esc(s[p]??'')}" ${x}>${h?`<small>${h}</small>`:''}</label>`;
+ $('#view').innerHTML=`<div class="panel" style="max-width:860px"><div class="g2">${f('siteName','Website name','text','maxlength="60"')}${f('defaultDuration','Default countdown (seconds)','number','min="1" max="3600"')}</div>
+ <div class="fld"><span class="l">Default logo</span><div class="row"><img class="logo-pv ${safeImg(s.logo)?'':'hide'}" id="lgp" alt="" src="${safeImg(s.logo)?esc(s.logo):''}"><input type="text" data-b="logo" id="logo" style="flex:1" placeholder="https://… or upload" value="${/^data:/.test(s.logo||'')?'':esc(s.logo||'')}"><input type="file" id="lgf" accept="image/*"></div></div>
+ ${f('footerText','Default footer text','text','maxlength="200"','Leave empty to show “© year site name”.')}
+ <div class="g2">${f('privacyUrl','External privacy policy URL (optional)','url','placeholder="https://"','If empty, the built-in privacy page is linked.')}${f('contactUrl','Contact link (https:// or mailto:)','text')}</div>
+ <label class="fld"><span class="l">Built-in privacy policy text (optional – replaces the default text)</span><textarea data-b="privacyText" style="min-height:140px">${esc(s.privacyText||'')}</textarea></label>
+ ${f('seoDescription','Default meta description (SEO)','text','maxlength="200"')}
+ <label class="sw" style="margin:6px 0 14px;font-size:.9rem"><input type="checkbox" data-b="analyticsEnabled" ${s.analyticsEnabled!==false?'checked':''}> Track page views, clicks and completions</label>
+ <button class="btn btn-p" id="ss">Save settings</button></div>`;
+ const box=$('#view');
+ box.oninput=box.onchange=e=>{const p=e.target.dataset.b;if(!p)return;s[p]=e.target.type==='checkbox'?e.target.checked:e.target.type==='number'?(e.target.value===''?10:+e.target.value):e.target.value;if(p==='logo'){$('#lgp').src=s.logo;$('#lgp').classList.toggle('hide',!safeImg(s.logo))}};
+ $('#lgf').onchange=async e=>{const fl=e.target.files[0];if(!fl)return;try{s.logo=await fileToLogo(fl);$('#logo').value='';$('#lgp').src=s.logo;$('#lgp').classList.remove('hide')}catch(er){toast(er.message,'err')}};
+ $('#ss').onclick=async()=>{
+  if(!s.siteName.trim())return toast('Website name is required.','err');if(s.defaultDuration<1||s.defaultDuration>3600)return toast('Default countdown must be 1–3600 seconds.','err');
+  if(s.privacyUrl&&!validUrl(s.privacyUrl))return toast('Privacy URL must be a valid http(s) URL.','err');if(s.contactUrl&&!validUrl(s.contactUrl)&&!/^mailto:.+@.+/.test(s.contactUrl))return toast('Contact link must be https:// or mailto:','err');
+  const {design,...rest}=s;const b=$('#ss');b.disabled=true;
+  try{await setDoc(doc(db,'settings','global'),{...rest,updatedAt:serverTimestamp()},{merge:true});D.settings=null;toast('Settings saved','ok')}catch(er){toast(fsErr(er),'err')}b.disabled=false};
+}
+
+/* ---- account ---- */
+async function viewAccount(){
+ $('#view').innerHTML=`<div class="grid2" style="max-width:1000px"><div class="panel"><h3>Your account</h3><p>Email: <b>${esc(USER.email)}</b></p><p style="color:var(--mu);font-size:.85rem">Role: Administrator (verified via custom claim)<br>UID: <span class="mono">${esc(USER.uid)}</span></p><div class="row"><button class="btn" id="rst">Send password reset email</button></div></div>
+ <div class="panel"><h3>Change password</h3><form id="pf" novalidate><div id="pm"></div><label class="fld"><span class="l">Current password</span><input type="password" id="cp" autocomplete="current-password"></label><label class="fld"><span class="l">New password (min 8 characters)</span><input type="password" id="np" autocomplete="new-password"></label><button class="btn btn-p">Update password</button></form></div>
+ <div class="panel"><h3>Add another administrator</h3><p style="color:var(--mu);font-size:.85rem">The person must already have a Firebase Authentication account (create it in the Firebase console). This calls a secure Cloud Function that sets the <span class="mono">admin</span> custom claim. They must sign out and in again.</p><form id="gf"><div id="gm"></div><label class="fld"><span class="l">User email</span><input type="email" id="ge"></label><button class="btn btn-p">Grant admin access</button></form></div></div>`;
+ const msg=(id,t,k='err')=>$('#'+id).innerHTML=`<div class="${k}">${esc(t)}</div>`;
+ $('#rst').onclick=async()=>{try{await AU.M.sendPasswordResetEmail(AU.auth,USER.email);toast('Reset email sent','ok')}catch(e){toast(authErr(e),'err')}};
+ $('#pf').onsubmit=async e=>{e.preventDefault();const cp=$('#cp').value,np=$('#np').value;if(np.length<8)return msg('pm','New password must be at least 8 characters.');
+  try{await AU.M.reauthenticateWithCredential(USER,AU.M.EmailAuthProvider.credential(USER.email,cp));await AU.M.updatePassword(USER,np);msg('pm','Password updated.','ok');$('#cp').value=$('#np').value=''}catch(er){msg('pm',authErr(er))}};
+ $('#gf').onsubmit=async e=>{e.preventDefault();const em=$('#ge').value.trim();if(!/^\S+@\S+\.\S+$/.test(em))return msg('gm','Enter a valid email.');
+  try{await callFn('grantAdminRole',{email:em});msg('gm',`${em} is now an administrator.`,'ok')}catch(er){msg('gm',er.code==='functions/not-found'||er.code==='functions/permission-denied'?er.message:'The Cloud Function could not be reached. Make sure functions are deployed.')}};
+}
+
+/* ---------------- boot ---------------- */
+const qs=new URLSearchParams(location.search),pg=qs.get('page'),vw=qs.get('view');
+if(pg!==null)bootPublic(pg.toLowerCase().trim());
+else if(vw==='admin'||vw==='login')bootAdmin();
+else if(vw==='privacy')bootPrivacy();
+else bootHome();
+</script>
+</body>
+</html>
