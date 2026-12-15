@@ -80,13 +80,14 @@ After every enabled link’s countdown completes, visitors see a **Link Unlocked
 1. In Adsterra create an ad unit (e.g. Banner 300×250 / 728×90 / Native Banner) and copy its code.
 2. Admin → **Advertisement Manager → Add placement**. Paste the code, choose a position, scope (global or selected pages), and keep **Isolated frame** render mode (supports several banners on one page). Use *Inline* only for scripts that must run in the page (e.g. social bar).
 3. Activate it. Ads load only on public unlocker pages, labelled “Advertisement”, never in the admin. Per page you can switch ads off or exclude placements in the editor’s **Ads** tab.
+4. If you use Adsterra's service-worker ad format, place its `sw.js` in `public/sw.js`. Published pages register it automatically; the built file is deployed at the site root.
 Follow your network’s policies: no auto-clicks, fake buttons, hidden redirects or layouts that provoke accidental clicks. Make sure your privacy policy mentions third-party ads.
 
 ## How unlocking & tracking work
 
-* The countdown for a link starts **when the visitor clicks the button** (the destination opens in a new tab). Start timestamps are kept in `sessionStorage`; remaining time is always computed from timestamps, so refreshes and background tabs stay correct. The next link never unlocks early.
+* The countdown for a link starts **when the visitor clicks the button** (the destination opens in a new tab). Start timestamps are kept in `localStorage`, so progress survives refreshes and later visits in the same browser profile. Progress is not shared across devices or browser profiles. The next link never unlocks early.
 * **Limitation:** browsers cannot verify what happens on another website. This is a transparent waiting period, not proof of engagement – the UI says so.
-* If a pop-up is blocked, a manual “Open the link manually” link is offered and the countdown starts when it is clicked.
+* If a pop-up is blocked, a manual “Open the link manually” link is offered and the countdown starts when it is clicked. The countdown continues if the destination tab is closed; visitors can reopen it while the timer runs. Browsers cannot reliably detect when another website’s tab closes.
 * Analytics go through the `trackEvent` Cloud Function: input validation, published-page check, per-visitor and per-(salted, hashed) network rate limits, and Firestore **transactions** for counters. Raw IPs are not stored. “Unique visitors” are anonymous browser IDs (localStorage), not verified humans.
 * Data model: `campaigns/{slug}`, `settings/global`, `advertisements/{id}`, `campaignStats/{slug}` (totals), `analytics/{slug_YYYY-MM-DD}` (daily), `visitorEvents/{id}`, `users/{uid}`; server-only: `rateLimits`, `campaigns/*/visitors`, `analytics/*/dailyVisitors`.
 
