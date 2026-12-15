@@ -78,10 +78,10 @@ After every enabled link’s countdown completes, visitors see a **Link Unlocked
 ## 5. Adding Adsterra (or other) ads
 
 1. In Adsterra create an ad unit (e.g. Banner 300×250 / 728×90 / Native Banner) and copy its code.
-2. Admin → **Advertisement Manager → Add placement**. Paste the code, choose a position, scope (global or selected pages), and keep **Isolated frame** render mode (supports several banners on one page). Use *Inline* only for scripts that must run in the page (e.g. social bar).
+2. Admin → **Advertisement Manager → Add placement**. The tool supports Smartlink (as a clearly labelled click-through), Popunder, Native/Responsive, Social Bar, custom HTML/JS, and common banner sizes. Paste the code, choose a position and scope. Popunder/Social Bar default to *Inline*; Adsterra `/1/` and `/14/` scripts are also detected automatically. Banner formats default to an isolated frame and use the height declared in `atOptions` or the selected size.
 3. Activate it. Ads load only on public unlocker pages, labelled “Advertisement”, never in the admin. Per page you can switch ads off or exclude placements in the editor’s **Ads** tab.
 4. If you use Adsterra's service-worker ad format, place its `sw.js` in `public/sw.js`. Published pages register it automatically; the built file is deployed at the site root.
-Follow your network’s policies: no auto-clicks, fake buttons, hidden redirects or layouts that provoke accidental clicks. Make sure your privacy policy mentions third-party ads.
+If a placement reports “Advertisement unavailable,” check that the network script URL and zone are currently active. Follow your network’s policies: no auto-clicks, fake buttons, hidden redirects or layouts that provoke accidental clicks. Make sure your privacy policy mentions third-party ads.
 
 ## How unlocking & tracking work
 
