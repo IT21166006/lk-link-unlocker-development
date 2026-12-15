@@ -102,6 +102,8 @@ a{color:inherit}
 .lk-ad-l{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;opacity:.6;margin-bottom:4px}
 .lk-ad iframe{display:block;width:100%;border:0}
 .lk-ad .ph{padding:18px;font-size:12px;opacity:.8}
+.lk-ad-link{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:8px 16px;border-radius:8px;background:var(--primary);color:#fff;font-weight:700;text-decoration:none}
+.lk-ad-link:hover{filter:brightness(1.1)}
 .adli{list-style:none}
 .lk-foot{margin-top:auto;padding-top:var(--gap);text-align:var(--fa);font-size:.82em}
 .lk-foot nav{display:flex;gap:16px;justify-content:var(--fj);flex-wrap:wrap;margin-top:6px}
@@ -348,18 +350,30 @@ function renderPublic(c,s,ads,f={}){
 }
 
 const adSlot=a=>`<aside class="lk-ad" data-ad="${esc(a.id)}" aria-label="Advertisement"><span class="lk-ad-l">Advertisement</span><div class="slot"></div></aside>`;
+const adUnavailable='<div class="ph" role="status">Advertisement unavailable. Check the ad code and network zone.</div>';
+const adRenderFor=type=>['Popunder','Social bar'].includes(type)?'inline':'iframe';
+const adRenderMode=a=>/https?:\/\/(?:sufae\.com|carwheelcn\.com)\/(?:1|14)\//i.test(a.snippet||'')||adRenderFor(a.type)==='inline'||a.render==='inline'?'inline':'iframe';
 function mountAds(root,ads,preview){
  $$('.lk-ad',root).forEach(el=>{
   const a=ads.find(x=>x.id===el.dataset.ad),slot=$('.slot',el);if(!a)return;
   if(preview){slot.innerHTML=`<div class="ph"><b>${esc(a.name)}</b> · ${esc(a.network||'ad')}<br>Placeholder only – ads never run inside the admin.</div>`;return}
-  if(a.render==='inline'){slot.innerHTML=a.snippet;$$('script',slot).forEach(o=>{const n=document.createElement('script');[...o.attributes].forEach(at=>n.setAttribute(at.name,at.value));n.text=o.textContent;o.replaceWith(n)});return}
-  const f=document.createElement('iframe');f.title='Advertisement';f.loading='lazy';f.style.height='90px';
+  const reportFailure=()=>{console.error('Advertisement script failed to load',a.name);slot.innerHTML=adUnavailable};
+  if(a.type==='Smartlink'){
+   const url=String(a.snippet||'').trim();
+   if(!validUrl(url)){reportFailure();return}
+   const link=document.createElement('a');link.className='lk-ad-link';link.href=url;link.target='_blank';link.rel='sponsored noopener noreferrer';link.textContent='Visit sponsor';slot.append(link);return
+  }
+  if(adRenderMode(a)==='inline'){slot.innerHTML=a.snippet;$$('script',slot).forEach(o=>{const n=document.createElement('script');[...o.attributes].forEach(at=>n.setAttribute(at.name,at.value));if(n.src)n.addEventListener('error',reportFailure,{once:true});n.text=o.textContent;o.replaceWith(n)});return}
+  const options=a.snippet.match(/\batOptions\s*=\s*\{([^}]*)\}/i)?.[1]||'';
+  const optionHeight=+(options.match(/['"]height['"]\s*:\s*(\d+)/i)||[])[1]||0;
+  const typeHeight=+(String(a.type||'').match(/\d+\s*x\s*(\d+)/i)||[])[1]||0;
+  const f=document.createElement('iframe');f.title='Advertisement';f.loading='lazy';f.style.height=Math.min(1200,optionHeight||typeHeight||(['Native banner','Responsive banner'].includes(a.type)?250:90))+'px';
   f.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox allow-forms');
-  f.srcdoc=`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base target="_blank"><style>html,body{margin:0;padding:0;background:transparent}body{display:flex;flex-direction:column;align-items:center;overflow:hidden}</style></head><body>${a.snippet}<script>(function(){function s(){parent.postMessage({lkAd:1,h:document.documentElement.scrollHeight},"*")}addEventListener("load",s);try{new ResizeObserver(s).observe(document.body)}catch(e){}setInterval(s,1500)})()<\/script></body></html>`;
+  f.srcdoc=`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base target="_blank"><style>html,body{margin:0;padding:0;background:transparent}body{display:flex;flex-direction:column;align-items:center;overflow:hidden}</style></head><body><script>document.addEventListener('error',function(e){if(e.target&&e.target.tagName==='SCRIPT')parent.postMessage({lkAd:1,error:1},"*")},true)<\/script>${a.snippet}<script>(function(){function s(){parent.postMessage({lkAd:1,h:document.documentElement.scrollHeight},"*")}addEventListener("load",s);try{new ResizeObserver(s).observe(document.body)}catch(e){}setInterval(s,1500)})()<\/script></body></html>`;
   slot.append(f);
  });
 }
-window.addEventListener('message',e=>{if(e.data&&e.data.lkAd){const f=$$('.lk-ad iframe').find(x=>x.contentWindow===e.source);if(f)f.style.height=Math.min(Math.max(+e.data.h||0,0),1200)+'px'}});
+window.addEventListener('message',e=>{if(e.data&&e.data.lkAd){const f=$$('.lk-ad iframe').find(x=>x.contentWindow===e.source);if(!f)return;if(e.data.error){const slot=f.parentElement;f.remove();if(slot)slot.innerHTML=adUnavailable;console.error('Advertisement script failed to load in isolated frame');return}f.style.height=Math.min(Math.max(+e.data.h||0,0),1200)+'px'}});
 
 function mountUnlocker(host,o){
  const {c,s,design,ads=[],preview}=o;
@@ -734,31 +748,40 @@ async function saveCamp(){
 }
 
 /* ---- ads manager ---- */
-const TYPES=['Display banner','Native banner','Responsive banner','Social bar','Custom HTML/JS'];
+const TYPES=['Display banner','Native banner','Responsive banner','Banner 468x60','Banner 160x300','Banner 320x50','Banner 728x90','Banner 160x600','Banner 300x250','Popunder','Social bar','Smartlink','Custom HTML/JS'];
 async function viewAds(){
  const [ads,camps]=await Promise.all([loadAds(true),loadCamps()]);
  $('#view').innerHTML=`<div class="warn"><b>Advertising policy reminder:</b> ads run only on public unlocker pages (never in this admin). Place ads clearly labelled and separate from destination buttons. Do not use hidden redirects, auto-clicks, fake buttons or layouts that cause accidental clicks – networks such as Adsterra can ban accounts for this. Only paste code from networks you trust.</div>
  <div class="tools"><div class="sp"></div><button class="btn btn-p" id="addAd">${ic('plus')} Add placement</button></div>
- ${ads.length?`<div class="tw"><table><thead><tr><th>Name</th><th>Network</th><th>Type</th><th>Position</th><th>Scope</th><th>Render</th><th>Status</th><th>Actions</th></tr></thead><tbody>${ads.map(a=>`<tr><td><b>${esc(a.name)}</b></td><td>${esc(a.network||'—')}</td><td>${esc(a.type||'—')}</td><td>${esc(POS.find(p=>p[0]===a.position)?.[1]||a.position)}</td><td>${a.pageScope==='selected'?`${(a.pages||[]).length} page(s)`:'All pages'}</td><td>${a.render==='inline'?'Inline':'Isolated frame'}</td><td><span class="pill ${a.enabled?'on':'off'}">${a.enabled?'Active':'Disabled'}</span></td><td class="acts"><button class="btn btn-sm" data-a="edit" data-id="${a.id}">${ic('edit')} Edit</button><button class="btn btn-sm" data-a="tog" data-id="${a.id}">${a.enabled?'Deactivate':'Activate'}</button><button class="btn btn-sm btn-d" data-a="del" data-id="${a.id}">${ic('trash')}</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="panel empty">No ad placements yet. Click “Add placement” and paste your Adsterra (or other) code.</div>'}`;
+ ${ads.length?`<div class="tw"><table><thead><tr><th>Name</th><th>Network</th><th>Type</th><th>Position</th><th>Scope</th><th>Render</th><th>Status</th><th>Actions</th></tr></thead><tbody>${ads.map(a=>`<tr><td><b>${esc(a.name)}</b></td><td>${esc(a.network||'—')}</td><td>${esc(a.type||'—')}</td><td>${esc(POS.find(p=>p[0]===a.position)?.[1]||a.position)}</td><td>${a.pageScope==='selected'?`${(a.pages||[]).length} page(s)`:'All pages'}</td><td>${a.type==='Smartlink'?'Click-through':a.render==='inline'?'Inline':'Isolated frame'}</td><td><span class="pill ${a.enabled?'on':'off'}">${a.enabled?'Active':'Disabled'}</span></td><td class="acts"><button class="btn btn-sm" data-a="edit" data-id="${a.id}">${ic('edit')} Edit</button><button class="btn btn-sm" data-a="tog" data-id="${a.id}">${a.enabled?'Deactivate':'Activate'}</button><button class="btn btn-sm btn-d" data-a="del" data-id="${a.id}">${ic('trash')}</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="panel empty">No ad placements yet. Click “Add placement” and paste your Adsterra (or other) code.</div>'}`;
  const edit=a=>{
   const x=a?clone(a):{name:'',network:'Adsterra',type:TYPES[0],snippet:'',position:'below-description',enabled:true,pageScope:'all',pages:[],render:'iframe'};
+  x.render=x.type==='Smartlink'?'link':adRenderMode(x);
   const m=modal(`<h3>${a?'Edit':'Add'} advertisement placement</h3><form id="af" novalidate><div id="aerr"></div>
   <div class="g2"><label class="fld"><span class="l">Name *</span><input type="text" id="an" value="${esc(x.name)}" maxlength="80"></label><label class="fld"><span class="l">Ad network</span><input type="text" id="ane" value="${esc(x.network)}" maxlength="60"></label>
   <label class="fld"><span class="l">Ad type</span><select id="at">${TYPES.map(t=>`<option ${t===x.type?'selected':''}>${t}</option>`).join('')}</select></label>
   <label class="fld"><span class="l">Placement position *</span><select id="ap">${POS.map(([k,l])=>`<option value="${k}" ${k===x.position?'selected':''}>${l}</option>`).join('')}</select></label></div>
-  <label class="fld"><span class="l">Ad code (HTML / JavaScript snippet) *</span><textarea class="code" id="as" spellcheck="false" placeholder="Paste the code from Adsterra or another network here">${esc(x.snippet)}</textarea></label>
-  <div class="g2"><label class="fld"><span class="l">Render mode</span><select id="ar"><option value="iframe" ${x.render!=='inline'?'selected':''}>Isolated frame (recommended – safest, supports multiple banners)</option><option value="inline" ${x.render==='inline'?'selected':''}>Inline (for social bars / scripts needing the page)</option></select></label>
+  <label class="fld"><span class="l">Ad code or Smartlink URL *</span><textarea class="code" id="as" spellcheck="false" placeholder="${x.type==='Smartlink'?'Paste the full https:// Smartlink URL here':'Paste the code from Adsterra or another network here'}">${esc(x.snippet)}</textarea><small id="asHelp">${x.type==='Smartlink'?'Visitors open this clearly labelled ad link only when they click it.':'Choose Smartlink for a URL; paste scripts for other formats.'}</small></label>
+  <div class="g2"><label class="fld ${x.type==='Smartlink'?'hide':''}" id="adRenderField"><span class="l">Render mode</span><select id="ar"><option value="iframe" ${x.render!=='inline'?'selected':''}>Isolated frame (recommended for banners)</option><option value="inline" ${x.render==='inline'?'selected':''}>Inline (best for popunders / social bars)</option></select><small>Popunder and social-bar code runs in the page; banner code uses an isolated frame.</small></label>
   <label class="fld"><span class="l">Scope</span><select id="asc"><option value="all" ${x.pageScope!=='selected'?'selected':''}>Global – every published page</option><option value="selected" ${x.pageScope==='selected'?'selected':''}>Selected pages only</option></select></label></div>
   <div id="apg" class="${x.pageScope==='selected'?'':'hide'}"><span class="l" style="font-size:.85rem;color:#c4d0f3;font-weight:600">Pages</span>${camps.length?camps.map(c=>`<label class="sw" style="margin:6px 0"><input type="checkbox" value="${esc(c.id)}" ${(x.pages||[]).includes(c.id)?'checked':''}> ${esc(c.title)} <span class="mono">(${esc(c.id)})</span></label>`).join(''):'<p>No pages yet.</p>'}</div>
   <label class="sw" style="margin-top:10px"><input type="checkbox" id="aen" ${x.enabled?'checked':''}> Active</label>
   <div class="mdl-f"><button type="button" class="btn" data-x="c">Cancel</button><button class="btn btn-p" id="asv">Save placement</button></div></form>`,true);
   $('#asc',m.el).onchange=e=>$('#apg',m.el).classList.toggle('hide',e.target.value!=='selected');
+  const syncType=type=>{
+   const smart=type==='Smartlink';
+   $('#adRenderField',m.el).classList.toggle('hide',smart);
+   $('#as',m.el).placeholder=smart?'Paste the full https:// Smartlink URL here':'Paste the code from Adsterra or another network here';
+   $('#asHelp',m.el).textContent=smart?'Visitors open this clearly labelled ad link only when they click it.':'Choose Smartlink for a URL; paste scripts for other formats.';
+   $('#ar',m.el).value=smart?'link':adRenderFor(type);
+  };
+  $('#at',m.el).onchange=e=>syncType(e.target.value);
   $('[data-x=c]',m.el).onclick=m.close;
   $('#af',m.el).onsubmit=async e=>{e.preventDefault();const v=id=>$('#'+id,m.el).value;
-   const name=v('an').trim(),sn=v('as').trim(),pages=$$('#apg input:checked',m.el).map(i=>i.value),scope=v('asc');
-   const er=!name?'Name is required.':!sn?'Paste the ad code.':scope==='selected'&&!pages.length?'Choose at least one page, or switch scope to Global.':'';
+   const name=v('an').trim(),sn=v('as').trim(),type=v('at'),pages=$$('#apg input:checked',m.el).map(i=>i.value),scope=v('asc');
+   const er=!name?'Name is required.':!sn?'Paste the ad code or Smartlink URL.':type==='Smartlink'&&!validUrl(sn)?'Enter a valid http(s) Smartlink URL.':scope==='selected'&&!pages.length?'Choose at least one page, or switch scope to Global.':'';
    if(er)return $('#aerr',m.el).innerHTML=`<div class="err">${er}</div>`;
-   const data={name,network:v('ane').trim(),type:v('at'),snippet:sn,position:v('ap'),render:v('ar'),pageScope:scope,pages:scope==='selected'?pages:[],enabled:$('#aen',m.el).checked,updatedAt:serverTimestamp()};
+   const data={name,network:v('ane').trim(),type,snippet:sn,position:v('ap'),render:type==='Smartlink'?'link':v('ar'),pageScope:scope,pages:scope==='selected'?pages:[],enabled:$('#aen',m.el).checked,updatedAt:serverTimestamp()};
    if(!a)data.createdAt=serverTimestamp();$('#asv',m.el).disabled=true;
    try{await setDoc(a?doc(db,'advertisements',a.id):doc(collection(db,'advertisements')),data,{merge:true});m.close();toast('Placement saved','ok');viewAds()}catch(er2){console.error(er2);$('#aerr',m.el).innerHTML=`<div class="err">${esc(fsErr(er2))}</div>`;$('#asv',m.el).disabled=false}};
  };
